@@ -264,6 +264,16 @@ a.race:focus-visible {
   font-weight: 600;
   color: var(--color-accent-strong);
 }
+/* The list floats over what follows, so opening it never moves the heading beside it.
+   No top: it stays at its static place, right under the input. */
+.search-section form {
+  position: relative;
+}
+.search-section .suggestions {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 10;
+}
 .search-section p:not(.search-label, .search-status) {
   max-width: 46ch;
   margin-top: var(--space-xs);
