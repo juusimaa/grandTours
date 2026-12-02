@@ -235,6 +235,7 @@ async function renderSelected() {
 function select(person) {
   selected = person;
   input.value = person.name;
+  searchBox.close();
   const url = new URL(window.location.href);
   url.searchParams.set('q', person.name);
   history.replaceState(null, '', url);

@@ -12,7 +12,9 @@ describe('rider search pages', () => {
     await waitFor(
       () =>
         document.getElementById('riderName')?.textContent === name &&
-        !!document.querySelector('.stage-table tbody tr:nth-child(2)'),
+        !!document.querySelector('.stage-table tbody tr:nth-child(2)') &&
+        document.querySelectorAll('.race-result').length ===
+          document.querySelectorAll('.stage-table, .empty-stages').length,
     );
     return page;
   };
@@ -45,7 +47,7 @@ describe('rider search pages', () => {
     page = await open('Jonas VINGEGAARD');
     {
       const { document } = page.window;
-      await waitFor(() => document.querySelectorAll('.race-result').length === 2);
+      await waitFor(() => document.querySelectorAll('.stage-table').length === 2);
       expect(giro(document)?.querySelector('.race-summary .team-link')?.getAttribute('href')).toBe(
         'teams.html?q=TEAM%20VISMA%20%7C%20LEASE%20A%20BIKE',
       );
@@ -83,6 +85,7 @@ describe('rider search pages', () => {
   it('typing hides the shown rider', async () => {
     const page = await open('Jonas VINGEGAARD');
     try {
+      await waitFor(() => page.window.document.querySelectorAll('.stage-table').length === 2);
       expect(page.window.document.getElementById('riderResult')?.hidden).toBe(false);
       typeInto(page, 'mas');
       expect(page.window.document.getElementById('riderResult')?.hidden).toBe(true);
@@ -91,21 +94,35 @@ describe('rider search pages', () => {
     }
   });
 
-  it('merges a rider spelled differently between races, but keeps namesakes on other teams apart', async () => {
-    // Giro lists "Derek GEE", the Tour "Derek JAMES GEE": one rider, both races, fuller name.
-    let page = openPage('riders.html', '?q=Derek%20Gee');
+  it('keeps the status empty and the list closed while a rider is shown, also after a language switch', async () => {
+    const page = await open('Jonas VINGEGAARD');
     try {
       const { document } = page.window;
-      await waitFor(() => !!document.querySelector('[data-kind=rider]'));
-      expect([...document.querySelectorAll('[data-kind=rider]')].map((a) => a.textContent)).toEqual([
-        'Derek JAMES GEE',
-      ]);
+      await waitFor(() => document.querySelectorAll('.stage-table').length === 2);
+      const quiet = () => {
+        expect(document.querySelector('.search-status')?.textContent).toBe('');
+        expect(document.querySelector<HTMLElement>('ul.suggestions')?.hidden).toBe(true);
+      };
+      quiet();
+      (document.querySelector('[data-lang="fi"]') as HTMLButtonElement).click();
+      quiet();
+      await waitFor(() => document.querySelectorAll('.stage-table').length === 2); // the switch re-renders the rider
     } finally {
       page.window.close();
     }
-    page = await open('Derek JAMES GEE');
+  });
+
+  it('merges a rider spelled differently between races, but keeps namesakes on other teams apart', async () => {
+    // Giro lists "Derek GEE", the Tour "Derek JAMES GEE": one rider, both races, fuller name.
+    // Opening by the Giro spelling lands on the merged rider with the fuller name.
+    let page = openPage('riders.html', '?q=Derek%20Gee');
     try {
       const { document } = page.window;
+      await waitFor(
+        () =>
+          document.getElementById('riderName')?.textContent === 'Derek JAMES GEE' &&
+          document.querySelectorAll('.stage-table').length === 2,
+      );
       expect([...document.querySelectorAll('.race-result h3')].map((h) => h.textContent)).toEqual([
         'Giro d’Italia',
         'Tour de France',

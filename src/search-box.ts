@@ -152,7 +152,7 @@ const SEARCH_STRINGS = {
 function mountSearchBox(
   root: HTMLElement,
   options: { lang: SearchLang; lazy?: boolean; onInput?: () => void },
-): { setLang(lang: SearchLang): void; show(query: string): void } {
+): { setLang(lang: SearchLang): void; show(query: string): void; close(): void } {
   const form = root.querySelector('form')!;
   const label = root.querySelector('label')!;
   const input = root.querySelector<HTMLInputElement>('input[type=search]')!;
@@ -162,6 +162,7 @@ function mountSearchBox(
   let lang = options.lang;
   let index: SearchIndex | null = null;
   let failed = false;
+  let closed = false; // the page shows a result: keep the list and status empty until the next input
   const str = () => SEARCH_STRINGS[lang];
 
   function load(): Promise<void> {
@@ -189,6 +190,7 @@ function mountSearchBox(
     button.textContent = str().button;
     list.replaceChildren();
     list.hidden = true;
+    if (closed) { status.textContent = ''; return; }
     if (failed) { status.textContent = str().loadError; return; }
     if (!index) { status.textContent = str().loading; return; }
     const found = find(input.value);
@@ -254,7 +256,7 @@ function mountSearchBox(
     button.disabled = true;
     void load();
   }
-  input.addEventListener('input', () => { options.onInput?.(); render(); });
+  input.addEventListener('input', () => { closed = false; options.onInput?.(); render(); });
   form.addEventListener('submit', event => {
     event.preventDefault();
     // A lazy box may not have loaded yet.
@@ -265,6 +267,7 @@ function mountSearchBox(
 
   return {
     setLang(next) { lang = next; render(); },
-    show(query) { input.value = query; void load(); },
+    show(query) { closed = false; input.value = query; void load(); },
+    close() { closed = true; render(); },
   };
 }
