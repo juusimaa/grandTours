@@ -239,7 +239,7 @@ a.race:focus-visible {
 
 /* ---------- rider search ---------- */
 .search-section {
-  margin-top: var(--space-2xl);
+  margin-top: var(--section-gap-s);
   background: var(--color-paper-2);
   border-top: 1px solid var(--color-rule);
   border-bottom: 1px solid var(--color-rule);
