@@ -96,7 +96,7 @@ function renderGeneralRankings() {
   if (!anyData) {
     statusHTML = `<div class="status-card">${t('resultsEmpty')}</div>`;
   } else if (RESULTS.updated) {
-    statusHTML = `<div class="status-card">${t('resultsStatus')(RESULTS.updated, RESULTS.afterStage)}</div>`;
+    statusHTML = `<div class="status-card">${t('resultsStatus')(esc(RESULTS.updated), esc(RESULTS.afterStage))}</div>`;
   }
 
   let cardsHTML = '';
@@ -135,9 +135,9 @@ function renderGeneralRankings() {
       .map((s) => {
         const spd = stageAvgSpeed(s.n);
         return `<tr>
-        <td class="n">${s.n}</td>
-        <td class="route">${s.route}</td>
-        <td class="winner">${s.winner || '—'}</td>
+        <td class="n">${esc(s.n)}</td>
+        <td class="route">${esc(s.route)}</td>
+        <td class="winner">${esc(s.winner) || '—'}</td>
         <td class="speed">${spd ? fmtSpeed(spd) : '—'}</td>
       </tr>`;
       })
@@ -157,9 +157,9 @@ function renderGeneralRankings() {
         .map(
           (w) => `
         <tr>
-          <td class="pos">${w.stage}</td>
-          <td class="rider"><span class="rname">${w.rider}</span>${w.team ? `<span class="rteam">${w.team}</span>` : ''}</td>
-          <td class="val">${t('withdrawalReasons')[w.reason] || w.reason}</td>
+          <td class="pos">${esc(w.stage)}</td>
+          <td class="rider"><span class="rname">${esc(w.rider)}</span>${w.team ? `<span class="rteam">${esc(w.team)}</span>` : ''}</td>
+          <td class="val">${t('withdrawalReasons')[w.reason] || esc(w.reason)}</td>
         </tr>`,
         )
         .join('')}</tbody></table>`;
@@ -264,19 +264,20 @@ function renderRiders() {
   }
 
   const out = RIDERS.riderCount - RIDERS.finishers;
-  const statusHTML = `<div class="teamsstatus">${t('teamsStatus')(RIDERS.riderCount, RIDERS.teamCount, RIDERS.finishers, out)}</div>`;
+  const statusHTML = `<div class="teamsstatus">${t('teamsStatus')(esc(RIDERS.riderCount), esc(RIDERS.teamCount), esc(RIDERS.finishers), esc(out))}</div>`;
 
   const cardsHTML = RIDERS.teams
     .map((team, i) => {
-      const nameHTML = team.url
-        ? `<a class="team-link" href="${esc(team.url)}" target="_blank" rel="noopener">${esc(team.name)}</a>`
+      const url = safeUrl(team.url);
+      const nameHTML = url
+        ? `<a class="team-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(team.name)}</a>`
         : `<span class="team-link">${esc(team.name)}</span>`;
       const sub = team.gcPos
-        ? t('teamClsLine')(team.gcPos, team.gcGap || team.gcVal)
+        ? t('teamClsLine')(team.gcPos, esc(team.gcGap || team.gcVal))
         : t('teamClsNone');
       return `<div class="team-card" style="${cardBorderStyle(i, RIDERS.teams.length)}">
       <div class="team-head">
-        <span class="team-rank${team.gcPos === 1 ? ' first' : ''}">${team.gcPos || '–'}</span>
+        <span class="team-rank${team.gcPos === 1 ? ' first' : ''}">${esc(team.gcPos) || '–'}</span>
         <span class="team-meta">${nameHTML}<span class="team-clsline">${sub}</span></span>
       </div>
       <table class="riders">
@@ -321,7 +322,7 @@ function renderStageList() {
         <span class="btn-route">${s.start} → ${s.finish}</span>
         <span class="btn-meta">${fmtDate(s.dateIso)} · ${fmtKm(s.km)} · ${t('typeLabels')[s.type]}</span>
       </span>
-      <span class="btn-wx">${listWx ? `${listWx.start.temp}° → ${listWx.finish.temp}°` : ''}</span>`;
+      <span class="btn-wx">${listWx ? `${esc(listWx.start.temp)}° → ${esc(listWx.finish.temp)}°` : ''}</span>`;
     btn.addEventListener('click', () => selectStage(idx));
     li.appendChild(btn);
     listEl.appendChild(li);
@@ -362,7 +363,7 @@ function renderStageResult(n) {
           : data
               .map(
                 (sec, i) =>
-                  (sec.label ? `<div class="sec-label">${sec.label}</div>` : '') +
+                  (sec.label ? `<div class="sec-label">${esc(sec.label)}</div>` : '') +
                   stageStatTable(sec.rows || [], `__stage_${key}_${i}`),
               )
               .join('');
@@ -388,9 +389,9 @@ function renderStageResult(n) {
           .map(
             (w) => `
           <tr>
-            <td class="pos">${w.bib}</td>
-            <td class="rider"><span class="rname">${w.rider}</span>${w.team ? `<span class="rteam">${w.team}</span>` : ''}</td>
-            <td class="val">${t('withdrawalReasons')[w.reason] || w.reason}</td>
+            <td class="pos">${esc(w.bib)}</td>
+            <td class="rider"><span class="rname">${esc(w.rider)}</span>${w.team ? `<span class="rteam">${esc(w.team)}</span>` : ''}</td>
+            <td class="val">${t('withdrawalReasons')[w.reason] || esc(w.reason)}</td>
           </tr>`,
           )
           .join('')}</tbody></table>`;
@@ -427,9 +428,9 @@ function renderTopStats() {
 function resultRowHTML(r) {
   return `
     <tr class="${r.pos <= 3 ? 'podium' : ''}">
-      <td class="pos">${r.pos}</td>
-      <td class="rider"><span class="rname">${r.rider}</span>${r.team ? `<span class="rteam">${r.team}${r.nat ? ' · ' + r.nat : ''}</span>` : ''}</td>
-      <td class="val">${r.gap !== undefined && r.pos > 1 ? r.gap : r.val}</td>
+      <td class="pos">${esc(r.pos)}</td>
+      <td class="rider"><span class="rname">${esc(r.rider)}</span>${r.team ? `<span class="rteam">${esc(r.team)}${r.nat ? ' · ' + esc(r.nat) : ''}</span>` : ''}</td>
+      <td class="val">${esc(r.gap !== undefined && r.pos > 1 ? r.gap : r.val)}</td>
     </tr>`;
 }
 

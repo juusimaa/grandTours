@@ -122,8 +122,13 @@ function esc(s: unknown): string {
     '<': '&lt;',
     '>': '&gt;',
     '"': '&quot;',
+    "'": '&#39;',
   };
-  return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => entities[c]);
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => entities[c]);
+}
+// Scraped links go into href: allow only http(s), never javascript:/data:.
+function safeUrl(u: unknown): string {
+  return typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : '';
 }
 
 // ---------- Profile & SVG math ----------

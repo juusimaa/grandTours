@@ -254,7 +254,7 @@ function renderEquipment(team) {
       list.append(row);
     });
     block.append(list);
-    if (item.source) {
+    if (item.source && /^https?:\/\//i.test(item.source)) {
       const source = el('a', 'kit-source', t('source'));
       source.href = item.source;
       source.rel = 'noopener';
