@@ -4,8 +4,8 @@
 
 Results site for the grand tours: the 2026 Tour de France, Giro d'Italia,
 Tour de France Femmes and Vuelta a España (stages, profiles, route maps,
-classifications, teams & riders, race-day weather), a rider search across all
-four, and the 2027 routes of the Giro d'Italia, Tour de France (all 21
+classifications, teams & riders, race-day weather), one search box for riders,
+teams and bike brands across all four, and the 2027 routes of the Giro d'Italia, Tour de France (all 21
 stages each) and Tour de France Femmes (9 stages). All 2026 races are finished, so the site is
 static and nothing refreshes automatically.
 
@@ -14,11 +14,12 @@ Live: <https://juusimaa.github.io/grandTours/>
 ## Layout
 
 ```
-index.html, riders.html     # landing page (year picker, SEASONS config) and rider search
+index.html, riders.html, teams.html  # landing page (year picker, SEASONS config), rider and team/bike brand pages
 <year>/<race>.html          # one page per race and season (2026/tdf.html, 2027/giro.html, …)
 src/race-page.ts            # helpers shared by all race pages -> dist/ (gitignored build output)
+src/search-box.ts          # the one search box (riders, teams, bike brands) shared by those pages -> dist/
 src/tour-page.ts            # code shared by the Tour de France pages (2026 and 2027)
-modernist.css, race-page.css, riders.css
+modernist.css, race-page.css, riders.css, teams.css, style/search-box.css
 data/<year>/<tour>-results.json   # classifications, stage winners, stage results
 data/<year>/<tour>-riders.json    # start list with final GC position/gap
 data/<year>/<tour>-routes.json    # simplified per-stage route tracks for the map

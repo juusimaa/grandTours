@@ -1,40 +1,24 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
+import { openPage as open, typeInto, waitFor } from './page';
 
-const root = process.cwd();
-
-async function waitFor(check: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    if (check()) return;
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  throw new Error('Timed out waiting for the team search page');
-}
-
-function openPage(query: string) {
-  return new JSDOM(readFileSync(resolve(root, 'teams.html'), 'utf8'), {
-    url: `https://example.test/teams.html?q=${encodeURIComponent(query)}`,
-    runScripts: 'dangerously',
-    beforeParse(window) {
-      (window as any).fetch = async (path: string) => {
-        const file = resolve(root, path);
-        if (!existsSync(file)) return { ok: false, status: 404, json: async () => ({}) };
-        return { ok: true, json: async () => JSON.parse(readFileSync(file, 'utf8')) };
-      };
-    },
-  });
-}
+const openPage = (query: string) => open('teams.html', '?q=' + encodeURIComponent(query));
 
 describe('team search page', () => {
-  it('links to the team search from the landing page', () => {
-    const landing = new JSDOM(readFileSync(resolve(root, 'index.html'), 'utf8'));
-    const hrefs = [...landing.window.document.querySelectorAll('.search-section a')].map((a) =>
-      a.getAttribute('href'),
-    );
-    expect(hrefs).toContain('teams.html');
-    landing.window.close();
+  it('shares one generic title with the rider page, whatever result is shown', () => {
+    const pages = [
+      open('teams.html', '?q=Lidl-Trek'),
+      open('riders.html', '?q=Jonas%20VINGEGAARD'),
+    ];
+    try {
+      for (const page of pages) {
+        expect(page.window.document.title).toBe('Search: Grand Tours 2026');
+        expect(page.window.document.getElementById('pageTitle')?.textContent).toBe(
+          'Find a rider, team or bike brand.',
+        );
+      }
+    } finally {
+      pages.forEach((page) => page.window.close());
+    }
   });
 
   it('merges name variants and shows team classification, stage wins and riders per race', async () => {
@@ -92,6 +76,68 @@ describe('team search page', () => {
       expect(races).toContain('Tour de France');
     } finally {
       picnic.window.close();
+    }
+  });
+
+  it('a partial name shows grouped suggestions', async () => {
+    const page = openPage('canyon');
+    try {
+      const { document } = page.window;
+      await waitFor(() => !!document.querySelector('a[data-kind=team]'));
+      expect(document.querySelector('a[data-kind=brand]')).not.toBeNull();
+      expect((document.getElementById('teamResult') as HTMLElement).hidden).toBe(true);
+    } finally {
+      page.window.close();
+    }
+  });
+
+  it('lists every team on a bike brand', async () => {
+    const page = open('teams.html', '?brand=Canyon');
+    try {
+      const { document } = page.window;
+      await waitFor(() => document.querySelectorAll('.brand-team').length > 0);
+      expect(document.getElementById('brandName')?.textContent).toBe('Canyon');
+      const rows = [...document.querySelectorAll('.brand-team')];
+      expect(rows.length).toBe(5);
+      const movistar = rows.filter((r) => /movistar/i.test(r.textContent || ''));
+      expect(movistar.length).toBe(2);
+      expect(movistar.some((r) => r.textContent?.includes('Women’s team'))).toBe(true);
+      expect(rows[0].querySelector('a')?.getAttribute('href')).toMatch(/^teams\.html\?q=/);
+      expect((document.getElementById('teamResult') as HTMLElement).hidden).toBe(true);
+    } finally {
+      page.window.close();
+    }
+  });
+
+  it('an unknown brand shows suggestions like an unknown team', async () => {
+    const page = open('teams.html', '?brand=Nosuchbike');
+    try {
+      const { document } = page.window;
+      await waitFor(
+        () =>
+          document.querySelector('.search-status')?.textContent ===
+          'Nothing found. Try another name.',
+      );
+      expect((document.getElementById('brandResult') as HTMLElement).hidden).toBe(true);
+      expect(document.querySelector('.search-status')?.textContent).toBe(
+        'Nothing found. Try another name.',
+      );
+    } finally {
+      page.window.close();
+    }
+  });
+
+  it('brand view follows the language switch and hides when typing', async () => {
+    const page = open('teams.html', '?brand=Canyon');
+    try {
+      const { document } = page.window;
+      await waitFor(() => document.querySelectorAll('.brand-team').length > 0);
+      (document.querySelector('[data-lang="fi"]') as HTMLElement).click();
+      expect(document.getElementById('brandKicker')?.textContent).toBe('Pyörämerkki, kausi 2026');
+      typeInto(page, 'tre');
+      expect((document.getElementById('brandResult') as HTMLElement).hidden).toBe(true);
+    } finally {
+      page.window.close();
     }
   });
 });

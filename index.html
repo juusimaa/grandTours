@@ -89,13 +89,16 @@
       <p class="search-label" id="searchKicker"></p>
       <p id="searchDescription"></p>
     </div>
-    <div class="search-links">
-      <a class="search-link" href="riders.html">
-        <span id="searchLinkText"></span>
-      </a>
-      <a class="search-link" href="teams.html">
-        <span id="teamLinkText"></span>
-      </a>
+    <div class="search-box" id="siteSearch">
+      <form role="search" autocomplete="off">
+        <label for="searchQuery"></label>
+        <div class="search-controls">
+          <input id="searchQuery" type="search" enterkeyhint="search" spellcheck="false">
+          <button type="submit"></button>
+        </div>
+        <ul class="suggestions" hidden></ul>
+        <p class="search-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
    </div>
   </section>
@@ -106,6 +109,7 @@
   <span class="footer-year" id="footerYear">2026</span>
 </footer>
 
+<script src="dist/search-box.js"></script>
 <script>
 /* Language preference is shared with the individual tour pages via the same
    localStorage key, so a visitor's choice carries across the whole site. */
@@ -114,31 +118,25 @@ const LANG_KEY = 'tdf2026-lang';
 const STRINGS = {
   fi: {
     kicker: 'Valitse kilpailu',
-    searchKicker: 'Ajaja- ja joukkuehaku',
-    searchHeading: 'Etsi ajaja tai joukkue.',
-    searchDescription: 'Tutki ajajan etappisijoituksia tai joukkueen kilpailuja, kalustoa ja ajajia.',
-    searchLink: 'Avaa ajajahaku',
-    teamLink: 'Avaa joukkuehaku',
+    searchKicker: 'Haku, kausi 2026',
+    searchHeading: 'Etsi ajaja, joukkue tai pyörämerkki.',
+    searchDescription: 'Ajajan etappisijoitukset tai joukkueen kilpailut, kalusto ja ajajat.',
     footer: 'Reitit, profiilit ja tulokset',
     upcoming: 'Reitti tulossa',
   },
   en: {
     kicker: 'Pick a Grand Tour',
-    searchKicker: 'Rider and team search',
-    searchHeading: 'Find a rider or a team.',
-    searchDescription: 'Explore a rider’s stage placings, or a team’s races, bikes and riders.',
-    searchLink: 'Open rider search',
-    teamLink: 'Open team search',
+    searchKicker: 'Search, 2026 season',
+    searchHeading: 'Find a rider, team or bike brand.',
+    searchDescription: 'A rider’s stage placings, or a team’s races, bikes and riders.',
     footer: 'Routes, profiles and results',
     upcoming: 'Route coming soon',
   },
   fr: {
     kicker: 'Choisissez une course',
-    searchKicker: 'Recherche de coureurs et d’équipes',
-    searchHeading: 'Trouvez un coureur ou une équipe.',
-    searchDescription: 'Explorez les classements d’un coureur, ou les courses, vélos et coureurs d’une équipe.',
-    searchLink: 'Rechercher un coureur',
-    teamLink: 'Rechercher une équipe',
+    searchKicker: 'Recherche, saison 2026',
+    searchHeading: 'Trouvez un coureur, une équipe ou une marque de vélo.',
+    searchDescription: 'Les classements d’étape d’un coureur, ou les courses, le matériel et les coureurs d’une équipe.',
     footer: 'Parcours, profils et résultats',
     upcoming: 'Parcours à venir',
   },
@@ -189,6 +187,7 @@ function detectLang(){
   return 'en';
 }
 let lang = detectLang();
+const searchBox = mountSearchBox(document.getElementById('siteSearch'), { lang, lazy: true });
 function t(key){
   const v = STRINGS[lang][key];
   return v !== undefined ? v : STRINGS.en[key];
@@ -250,8 +249,7 @@ function render(){
   document.getElementById('searchKicker').textContent = t('searchKicker');
   document.getElementById('searchHeading').textContent = t('searchHeading');
   document.getElementById('searchDescription').textContent = t('searchDescription');
-  document.getElementById('searchLinkText').textContent = t('searchLink');
-  document.getElementById('teamLinkText').textContent = t('teamLink');
+  searchBox.setLang(lang);
   document.getElementById('footerNote').textContent = t('footer');
   document.querySelectorAll('#langSel .langbtn').forEach(b=>{
     const active = b.dataset.lang===lang;

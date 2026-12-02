@@ -4,11 +4,12 @@
  * signature: the race index, four names set big with their flags · states: upcoming race (listed, not linked)
  * axes: light/grotesk-sans/warm · posture: Settled · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V3 · weakest: V, the hub keeps the race pages' system on purpose so the site reads as one; it differs in shape, an index set large instead of a desk */
-/* Hallmark · dismissed 77 · a hub of four races and one search link; more sections would be filler the site does not have */
+/* Hallmark · dismissed 77 · a hub of four races and the search box; more sections would be filler the site does not have */
 /* Hallmark · dismissed 23 · the season set large in the brand red is the hub's existing footer mark, kept from the Modernist design */
 /* Hallmark · dismissed 41 · accent-ink is only ever set on accent-strong (7:1), never on the bright accent */
 @import url('./tokens.css');
 @import url('./base.css');
+@import url('./search-box.css');
 
 body {
   min-height: 100vh;
@@ -263,39 +264,20 @@ a.race:focus-visible {
   font-weight: 600;
   color: var(--color-accent-strong);
 }
-.search-section p:not(.search-label) {
+/* The list floats over what follows, so opening it never moves the heading beside it.
+   No top: it stays at its static place, right under the input. */
+.search-section form {
+  position: relative;
+}
+.search-section .suggestions {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 10;
+}
+.search-section p:not(.search-label, .search-status) {
   max-width: 46ch;
   margin-top: var(--space-xs);
   color: var(--color-ink-2);
-}
-.search-links {
-  display: grid;
-  gap: var(--space-xs);
-}
-.search-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  min-height: 56px;
-  padding: var(--space-sm) var(--space-md);
-  border: 2px solid var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-weight: 600;
-  transition: background-color var(--dur-micro) var(--ease-out);
-}
-.search-link:hover {
-  background: var(--color-accent-strong);
-  border-color: var(--color-accent-strong);
-  color: var(--color-accent-ink);
-}
-.search-link:active {
-  background: var(--color-ink-2);
-}
-.search-link:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
 }
 
 /* ---------- footer ---------- */

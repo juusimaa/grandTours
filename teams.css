@@ -29,7 +29,8 @@
 }
 
 /* ---------- the season ledger: one column per race ---------- */
-.ledger-wrap {
+.ledger-wrap,
+.brand-list {
   width: 100%;
   max-width: 960px;
   margin-inline: auto;
@@ -176,7 +177,8 @@
 }
 
 @media (max-width: 600px) {
-  .ledger-wrap {
+  .ledger-wrap,
+  .brand-list {
     padding-inline: var(--space-md);
   }
   .ledger {
@@ -189,4 +191,20 @@
   .kit-row {
     grid-template-columns: 7rem minmax(0, 1fr);
   }
+}
+
+.brand-list {
+  list-style: none;
+}
+.brand-team {
+  min-width: 0;
+  padding: var(--space-md) var(--space-md) var(--space-lg) 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.brand-team p {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.brand-squad {
+  font-weight: 600;
 }
