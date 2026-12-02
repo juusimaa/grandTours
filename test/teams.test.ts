@@ -1,31 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
+import { openPage as open, waitFor } from './page';
 
-const root = process.cwd();
-
-async function waitFor(check: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    if (check()) return;
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  throw new Error('Timed out waiting for the team search page');
-}
-
-function openPage(query: string) {
-  return new JSDOM(readFileSync(resolve(root, 'teams.html'), 'utf8'), {
-    url: `https://example.test/teams.html?q=${encodeURIComponent(query)}`,
-    runScripts: 'dangerously',
-    beforeParse(window) {
-      (window as any).fetch = async (path: string) => {
-        const file = resolve(root, path);
-        if (!existsSync(file)) return { ok: false, status: 404, json: async () => ({}) };
-        return { ok: true, json: async () => JSON.parse(readFileSync(file, 'utf8')) };
-      };
-    },
-  });
-}
+const openPage = (query: string) => open('teams.html', '?q=' + encodeURIComponent(query));
 
 describe('team search page', () => {
   it('merges name variants and shows team classification, stage wins and riders per race', async () => {
@@ -83,6 +59,18 @@ describe('team search page', () => {
       expect(races).toContain('Tour de France');
     } finally {
       picnic.window.close();
+    }
+  });
+
+  it('a partial name shows grouped suggestions', async () => {
+    const page = openPage('canyon');
+    try {
+      const { document } = page.window;
+      await waitFor(() => !!document.querySelector('a[data-kind=team]'));
+      expect(document.querySelector('a[data-kind=brand]')).not.toBeNull();
+      expect((document.getElementById('teamResult') as HTMLElement).hidden).toBe(true);
+    } finally {
+      page.window.close();
     }
   });
 });

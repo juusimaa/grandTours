@@ -31,17 +31,18 @@
     <p class="intro" id="intro"></p>
   </section>
 
-  <section class="search-workspace" aria-labelledby="formHeading">
-    <h2 id="formHeading"></h2>
-    <form id="searchForm" role="search" autocomplete="off">
-      <label for="teamQuery" id="searchLabel"></label>
-      <div class="search-controls">
-        <input id="teamQuery" name="q" type="search" enterkeyhint="search" spellcheck="false" disabled>
-        <button type="submit" id="searchButton" disabled></button>
-      </div>
-    </form>
-    <ul id="suggestions" class="suggestions" aria-label="Team suggestions" hidden></ul>
-    <p id="searchStatus" class="search-status" role="status" aria-live="polite"></p>
+  <section class="search-workspace" id="searchWorkspace">
+    <div class="search-box" id="siteSearch">
+      <form role="search" autocomplete="off">
+        <label for="searchQuery"></label>
+        <div class="search-controls">
+          <input id="searchQuery" type="search" enterkeyhint="search" spellcheck="false" disabled>
+          <button type="submit" disabled></button>
+        </div>
+        <p class="search-status" role="status" aria-live="polite"></p>
+        <ul class="suggestions" hidden></ul>
+      </form>
+    </div>
   </section>
 
   <section id="teamResult" class="rider-result" aria-labelledby="teamName" hidden>
@@ -70,25 +71,16 @@
 </footer>
 
 <noscript><p class="no-script">Team search needs JavaScript. / Joukkuehaku tarvitsee JavaScriptin. / La recherche nécessite JavaScript.</p></noscript>
+<script src="dist/search-box.js"></script>
 <script>
 const LANG_KEY = 'tdf2026-lang';
-const RACES = [
-  { id: 'giro', name: 'Giro d’Italia', href: '2026/giro.html' },
-  { id: 'tdf', name: 'Tour de France', href: '2026/tdf.html' },
-  { id: 'femmes', name: 'Tour de France Femmes', href: '2026/femmes.html' },
-  { id: 'vuelta', name: 'Vuelta a España', href: '2026/vuelta.html' },
-];
-// Race-specific sponsor names that belong to one season-long team.
-const TEAM_ALIASES = { teampicnicpostnlraisin: 'teampicnicpostnl' };
+const RACES = SEARCH_RACES;
 const EQUIPMENT_FIELDS = ['bike', 'models', 'groupset', 'wheels', 'tyres', 'powerMeter', 'saddle', 'cockpit'];
 const STRINGS = {
   fi: {
     back: 'Kilpailut', kicker: 'Joukkuehaku, kausi 2026', title: 'Etsi joukkue.',
     intro: 'Katso joukkueen kilpailut, joukkuekilpailun sijoitukset, kalusto ja ajajat.',
-    form: 'Hae nimellä', label: 'Joukkueen nimi', placeholder: 'Kirjoita joukkueen nimi',
-    button: 'Hae', loading: 'Ladataan joukkueita…', ready: 'Kirjoita vähintään kaksi merkkiä.',
-    noMatch: 'Joukkuetta ei löytynyt. Kokeile toista nimeä.',
-    choose: 'Valitse joukkue alla olevista osumista.', loadError: 'Joukkuetietojen lataaminen epäonnistui.',
+    search: 'Haku',
     result: 'Joukkue, kausi 2026', races: n => `${n} kilpailua`, riders: n => `${n} ajajaa`,
     ledger: 'Joukkuekilpailu', teamPos: 'Sija', stageWins: n => n === 1 ? '1 etappivoitto' : `${n} etappivoittoa`,
     winsLoading: 'Etappivoittoja ladataan…', winsError: 'Etappivoitot eivät saatavilla',
@@ -102,10 +94,7 @@ const STRINGS = {
   en: {
     back: 'Races', kicker: 'Team search, 2026 season', title: 'Find a team.',
     intro: 'See a team’s races, team classification, bikes and equipment, and riders.',
-    form: 'Search by name', label: 'Team name', placeholder: 'Type a team’s name',
-    button: 'Search', loading: 'Loading teams…', ready: 'Type at least two characters.',
-    noMatch: 'No team found. Try another name.', choose: 'Choose a team from the matches below.',
-    loadError: 'Could not load team data.',
+    search: 'Search',
     result: 'Team, 2026 season', races: n => `${n} ${n === 1 ? 'race' : 'races'}`, riders: n => `${n} ${n === 1 ? 'rider' : 'riders'}`,
     ledger: 'Team classification', teamPos: 'Place', stageWins: n => `${n} stage ${n === 1 ? 'win' : 'wins'}`,
     winsLoading: 'Loading stage wins…', winsError: 'Stage wins unavailable',
@@ -119,10 +108,7 @@ const STRINGS = {
   fr: {
     back: 'Courses', kicker: 'Recherche d’équipes, saison 2026', title: 'Trouvez une équipe.',
     intro: 'Les courses d’une équipe, son classement par équipes, son matériel et ses coureurs.',
-    form: 'Rechercher par nom', label: 'Nom de l’équipe', placeholder: 'Saisissez un nom d’équipe',
-    button: 'Rechercher', loading: 'Chargement des équipes…', ready: 'Saisissez au moins deux caractères.',
-    noMatch: 'Aucune équipe trouvée. Essayez un autre nom.',
-    choose: 'Choisissez une équipe parmi les résultats ci-dessous.', loadError: 'Impossible de charger les équipes.',
+    search: 'Recherche',
     result: 'Équipe, saison 2026', races: n => `${n} ${n === 1 ? 'course' : 'courses'}`, riders: n => `${n} ${n === 1 ? 'coureur' : 'coureurs'}`,
     ledger: 'Classement par équipes', teamPos: 'Place', stageWins: n => `${n} ${n === 1 ? 'victoire' : 'victoires'} d’étape`,
     winsLoading: 'Chargement des victoires…', winsError: 'Victoires d’étape indisponibles',
@@ -146,26 +132,19 @@ function detectLang() {
   return 'en';
 }
 let lang = detectLang();
+const searchBox = mountSearchBox(document.getElementById('siteSearch'), {
+  lang,
+  onInput: () => { selected = null; requestId++; result.hidden = true; },
+});
 let teams = [];
 let equipment = [];
 let selected = null;
 let requestId = 0;
 const resultsCache = new Map();
-const input = document.getElementById('teamQuery');
-const suggestions = document.getElementById('suggestions');
-const status = document.getElementById('searchStatus');
+const input = document.getElementById('searchQuery');
 const result = document.getElementById('teamResult');
 
 function t(key) { return STRINGS[lang][key]; }
-function normalize(value) {
-  return String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-}
-// "LIDL - TREK", "LIDL-TREK" and "Lidl-Trek" are one team.
-function teamKey(name) {
-  const key = normalize(name).replace(/ /g, '');
-  return TEAM_ALIASES[key] || key;
-}
 function el(tag, className, value) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -175,52 +154,18 @@ function el(tag, className, value) {
 
 function renderLanguage() {
   document.documentElement.lang = lang;
-  ['back:backLink', 'kicker:kicker', 'title:pageTitle', 'intro:intro', 'form:formHeading', 'label:searchLabel',
-    'button:searchButton', 'result:resultKicker', 'ledger:ledgerHeading', 'equipment:equipmentHeading', 'footer:footerNote']
+  ['back:backLink', 'kicker:kicker', 'title:pageTitle', 'intro:intro', 'result:resultKicker', 'ledger:ledgerHeading', 'equipment:equipmentHeading', 'footer:footerNote']
     .forEach(pair => {
       const [key, id] = pair.split(':');
       document.getElementById(id).textContent = t(key);
     });
-  input.placeholder = t('placeholder');
+  document.getElementById('searchWorkspace').setAttribute('aria-label', t('search'));
   document.querySelectorAll('#langSel .langbtn').forEach(button => {
     const active = button.dataset.lang === lang;
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
   if (selected) renderSelected();
-  else status.textContent = teams.length ? t('ready') : t('loading');
-}
-
-function matches(query) {
-  const needle = normalize(query);
-  if (needle.length < 2) return [];
-  const compact = needle.replace(/ /g, '');
-  return teams.filter(team => team.search.includes(needle) || team.key.includes(compact));
-}
-function renderSuggestions() {
-  suggestions.replaceChildren();
-  const query = input.value.trim();
-  if (normalize(query).length < 2) {
-    suggestions.hidden = true;
-    status.textContent = t('ready');
-    return;
-  }
-  const found = matches(query);
-  if (!found.length) {
-    suggestions.hidden = true;
-    status.textContent = t('noMatch');
-    return;
-  }
-  found.slice(0, 8).forEach(team => {
-    const item = el('li');
-    const button = el('button', 'suggestion', team.name);
-    button.type = 'button';
-    button.addEventListener('click', () => select(team));
-    item.append(button);
-    suggestions.append(item);
-  });
-  suggestions.hidden = false;
-  status.textContent = t('choose');
 }
 
 function raceResults(race) {
@@ -242,18 +187,11 @@ function stageWins(data, key) {
   }).length;
 }
 
-// Same rule as riders.html: within one team, a rider spelled differently between races counts once.
-function sameRider(a, b) {
-  if (a.nat !== b.nat) return false;
-  if (a.key === b.key) return true;
-  const [short, long] = [a.key.split(' '), b.key.split(' ')].sort((x, y) => x.length - y.length);
-  return short.length >= 2 && short.every(word => long.includes(word));
-}
 function riderCount(team) {
   const people = [];
   team.entries.forEach(entry => (entry.team.riders || []).forEach(rider => {
-    const person = { key: normalize(rider.name), nat: rider.nat || '' };
-    if (!people.some(other => sameRider(other, person))) people.push(person);
+    const person = { key: normalize(rider.name), nat: rider.nat || '', teams: [team.key] };
+    if (!people.some(other => (other.key === person.key && other.nat === person.nat) || sameRider(other, person))) people.push(person);
   }));
   return people.length;
 }
@@ -350,7 +288,6 @@ function renderSelected() {
   const team = selected;
   const currentRequest = ++requestId;
   result.hidden = false;
-  status.textContent = '';
   document.getElementById('teamName').textContent = team.name;
   document.getElementById('teamMeta').textContent = `${t('races')(team.entries.length)}, ${t('riders')(riderCount(team))}`;
   renderLedger(team, currentRequest);
@@ -361,69 +298,32 @@ function renderSelected() {
 function select(team) {
   selected = team;
   input.value = team.name;
-  suggestions.hidden = true;
+  searchBox.close();
   const url = new URL(window.location.href);
   url.searchParams.set('q', team.name);
   history.replaceState(null, '', url);
   renderSelected();
 }
 
-document.getElementById('searchForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const found = matches(input.value);
-  const exact = found.find(team => team.key === teamKey(input.value));
-  if (exact || found.length === 1) select(exact || found[0]);
-  else renderSuggestions();
-});
-input.addEventListener('input', () => {
-  selected = null;
-  requestId++;
-  result.hidden = true;
-  renderSuggestions();
-});
 document.querySelectorAll('#langSel .langbtn').forEach(button => {
   button.addEventListener('click', () => {
     lang = button.dataset.lang;
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    searchBox.setLang(lang);
     renderLanguage();
   });
 });
 
 renderLanguage();
-// Equipment is optional: the page works without it and says so per team.
-const equipmentFile = fetch('data/2026/team-equipment.json')
-  .then(response => (response.ok ? response.json() : { teams: [] }))
-  .catch(() => ({ teams: [] }));
-Promise.all([equipmentFile, ...RACES.map(async race => {
-  const response = await fetch(`data/2026/${race.id}2026-riders.json`);
-  if (!response.ok) throw new Error('HTTP ' + response.status);
-  return { race, data: await response.json() };
-})]).then(([kit, ...files]) => {
-  equipment = kit.teams || [];
-  const byKey = new Map();
-  files.forEach(({ race, data }) => {
-    (data.teams || []).forEach(team => {
-      const key = teamKey(team.name);
-      // Keep the most recent race's spelling of the name; races are listed in season order.
-      if (!byKey.has(key)) byKey.set(key, { key, name: team.name, entries: [] });
-      const known = byKey.get(key);
-      known.name = team.name;
-      known.search = normalize(known.name);
-      known.entries.push({ race, team, teamCount: data.teamCount || data.teams.length });
-    });
-  });
-  teams = [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name));
-  input.disabled = false;
-  document.getElementById('searchButton').disabled = false;
-  status.textContent = t('ready');
+loadSearchIndex().then(index => {
+  teams = index.teams;
+  equipment = index.equipment;
   const query = new URLSearchParams(window.location.search).get('q');
-  if (query) {
-    input.value = query;
-    const exact = teams.find(team => team.key === teamKey(query));
-    if (exact) select(exact);
-    else renderSuggestions();
-  }
-}).catch(() => { status.textContent = t('loadError'); });
+  if (!query) return;
+  const exact = teams.find(team => team.key === teamKey(query));
+  if (exact) select(exact);
+  else searchBox.show(query);
+}).catch(() => {});
 </script>
 <script data-goatcounter="https://grandtours.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
