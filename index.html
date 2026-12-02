@@ -26,117 +26,10 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 
-<!-- Modernist design tokens (Grand Tours hub only — see design_handoff_year_selection/). -->
-<link rel="stylesheet" href="modernist.css">
-<style>
-  html,body{margin:0;padding:0;}
-  body{min-height:100vh;display:flex;flex-direction:column;}
-  a{color:var(--color-text);text-decoration:none;}
-  :focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;}
-
-  .gt-header{
-    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
-    gap:16px;padding:18px 24px;border-bottom:2px solid var(--color-divider);
-  }
-  .gt-brand{
-    font-family:var(--font-heading);font-weight:700;font-size:15px;
-    letter-spacing:.14em;text-transform:uppercase;
-  }
-  .gt-langs{display:flex;gap:14px;}
-  .langbtn{
-    appearance:none;border:0;background:transparent;cursor:pointer;padding:0;
-    font-family:var(--font-heading);font-size:13px;font-weight:600;letter-spacing:.12em;
-    color:var(--color-neutral-700);
-  }
-  .langbtn.active{color:var(--color-accent);}
-  .langbtn:hover{color:var(--color-accent-700);}
-
-  main{flex:1;display:flex;flex-direction:column;}
-
-  .gt-hero{padding:56px 24px 28px;display:flex;flex-direction:column;gap:14px;}
-  .kicker{
-    font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
-    color:var(--color-accent-700);
-  }
-  .gt-hero h1{
-    margin:0;font-family:var(--font-heading);font-weight:700;
-    font-size:clamp(44px,9vw,104px);line-height:.92;letter-spacing:-.02em;
-  }
-
-  .race-list{border-top:2px solid var(--color-divider);}
-  .race{
-    display:flex;align-items:center;justify-content:space-between;gap:24px;
-    padding:24px;border-bottom:2px solid var(--color-divider);
-    transition:background 120ms ease;
-  }
-  .race:hover{background:var(--color-accent-100);}
-  .race-left{display:flex;align-items:center;gap:20px;min-width:0;}
-  .race-num{
-    flex:none;font-family:var(--font-heading);font-size:13px;font-weight:600;
-    letter-spacing:.1em;color:var(--color-accent-700);
-  }
-  .race-flag{flex:none;width:30px;height:20px;}
-  .race-name{
-    font-family:var(--font-heading);font-size:clamp(20px,3.2vw,34px);
-    font-weight:600;letter-spacing:-.01em;
-  }
-  .race-arrow{flex:none;font-size:24px;line-height:1;color:var(--color-accent-700);}
-  /* A season's race whose route isn't published yet: listed, not linked. */
-  .race.is-upcoming{cursor:default;}
-  .race.is-upcoming:hover{background:transparent;}
-  .race.is-upcoming .race-name{color:var(--color-neutral-700);}
-  .race-status{
-    flex:none;font-size:12px;font-weight:600;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--color-neutral-700);text-align:right;
-  }
-
-  .gt-years{display:flex;flex-wrap:wrap;gap:0;margin-top:10px;}
-  .yearbtn{
-    appearance:none;cursor:pointer;margin:0 -2px 0 0;padding:8px 18px;
-    border:2px solid var(--color-text);background:var(--color-bg);color:var(--color-text);
-    font-family:var(--font-heading);font-size:18px;font-weight:700;letter-spacing:.04em;
-    transition:background 120ms ease;
-  }
-  .yearbtn:hover{background:var(--color-accent-100);}
-  .yearbtn.active{background:var(--color-text);color:var(--color-bg);}
-
-  .search-section{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);
-    align-items:end;gap:32px;padding:48px 24px 56px;
-    border-bottom:2px solid var(--color-divider);background:var(--color-surface);
-  }
-  .search-section h2{
-    margin:12px 0 10px;font-family:var(--font-heading);font-weight:700;
-    font-size:clamp(28px,5vw,52px);line-height:1;letter-spacing:-.02em;
-  }
-  .search-section p{max-width:46ch;margin:0;line-height:1.5;color:var(--color-neutral-700);}
-  .search-link{
-    display:flex;align-items:center;justify-content:space-between;gap:16px;
-    min-height:68px;padding:16px 18px;border:2px solid var(--color-text);
-    background:var(--color-bg);font-weight:600;transition:background 120ms ease;
-  }
-  .search-link:hover{background:var(--color-accent-100);}
-  .search-link .search-arrow{font-size:26px;line-height:1;color:var(--color-accent-700);}
-
-  @media(max-width:720px){
-    .search-section{grid-template-columns:1fr;gap:24px;padding-block:36px 40px;}
-  }
-
-  .gt-footer{
-    display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
-    padding:32px 24px 40px;
-  }
-  .footer-note{
-    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
-    color:var(--color-neutral-700);
-  }
-  .footer-year{
-    font-family:var(--font-heading);font-size:clamp(40px,8vw,88px);font-weight:700;
-    line-height:.85;letter-spacing:-.03em;color:var(--color-accent);
-  }
-</style>
+<!-- Site design (Hallmark): shared tokens in style/tokens.css; 2026 pages keep modernist.css. -->
+<link rel="stylesheet" href="style/hub.css">
 </head>
 <body>
 <header class="gt-header">
@@ -149,64 +42,61 @@
 </header>
 
 <main>
-  <div class="gt-hero">
-    <span class="kicker" id="kicker"></span>
-    <h1>Grand Tours</h1>
+  <section class="shell gt-title" aria-labelledby="pageTitle">
+    <h1 id="pageTitle">Grand Tours</h1>
+    <p class="gt-lead" id="kicker"></p>
     <div class="gt-years" id="yearSel" role="group" aria-label="Vuosi / Year"></div>
-  </div>
+  </section>
 
   <!-- Race order per the design: Giro, Tour, Femmes, Vuelta. This static
        2026 list is the no-JS fallback; the script below rebuilds it for the
        selected season from SEASONS. -->
-  <div class="race-list" id="raceList">
+  <div class="race-list shell-inset" id="raceList">
     <a class="race" href="2026/giro.html">
       <span class="race-left">
         <span class="race-num">01</span>
-        <span class="race-flag" style="background:linear-gradient(to right, #008c45 0 33.33%, #f4f5f0 33.33% 66.66%, #cd212a 66.66% 100%)" aria-hidden="true"></span>
+        <span class="race-flag flag-it" aria-hidden="true"></span>
         <span class="race-name">Giro d&rsquo;Italia</span>
       </span>
-      <span class="race-arrow">→</span>
     </a>
     <a class="race" href="2026/tdf.html">
       <span class="race-left">
         <span class="race-num">02</span>
-        <span class="race-flag" style="background:linear-gradient(to right, #002395 0 33.33%, #f4f5f0 33.33% 66.66%, #ed2939 66.66% 100%)" aria-hidden="true"></span>
+        <span class="race-flag flag-fr" aria-hidden="true"></span>
         <span class="race-name">Tour de France</span>
       </span>
-      <span class="race-arrow">→</span>
     </a>
     <a class="race" href="2026/femmes.html">
       <span class="race-left">
         <span class="race-num">03</span>
-        <span class="race-flag" style="background:linear-gradient(to right, #002395 0 33.33%, #f4f5f0 33.33% 66.66%, #ed2939 66.66% 100%)" aria-hidden="true"></span>
+        <span class="race-flag flag-fr" aria-hidden="true"></span>
         <span class="race-name">Tour de France Femmes</span>
       </span>
-      <span class="race-arrow">→</span>
     </a>
     <a class="race" href="2026/vuelta.html">
       <span class="race-left">
         <span class="race-num">04</span>
-        <span class="race-flag" style="background:linear-gradient(to bottom, #aa151b 0 25%, #f1bf00 25% 75%, #aa151b 75% 100%)" aria-hidden="true"></span>
+        <span class="race-flag flag-es" aria-hidden="true"></span>
         <span class="race-name">Vuelta a España</span>
       </span>
-      <span class="race-arrow">→</span>
     </a>
   </div>
 
   <section class="search-section" aria-labelledby="searchHeading">
+   <div class="shell search-inner">
     <div>
-      <span class="kicker" id="searchKicker"></span>
       <h2 id="searchHeading"></h2>
+      <p class="search-label" id="searchKicker"></p>
       <p id="searchDescription"></p>
     </div>
     <a class="search-link" href="riders.html">
       <span id="searchLinkText"></span>
-      <span class="search-arrow" aria-hidden="true">↗</span>
     </a>
+   </div>
   </section>
 </main>
 
-<footer class="gt-footer">
+<footer class="gt-footer shell">
   <span class="footer-note" id="footerNote"></span>
   <span class="footer-year" id="footerYear">2026</span>
 </footer>
@@ -219,11 +109,11 @@ const LANG_KEY = 'tdf2026-lang';
 const STRINGS = {
   fi: {
     kicker: 'Valitse kilpailu',
-    searchKicker: 'Kuljettajahaku',
+    searchKicker: 'Ajajahaku',
     searchHeading: 'Etsi ajaja.',
     searchDescription: 'Tutki ajajan kilpailuja ja etappisijoituksia yhdessä paikassa.',
     searchLink: 'Avaa ajajahaku',
-    footer: 'Reitit · profiilit · tulokset',
+    footer: 'Reitit, profiilit ja tulokset',
     upcoming: 'Reitti tulossa',
   },
   en: {
@@ -232,7 +122,7 @@ const STRINGS = {
     searchHeading: 'Find a rider.',
     searchDescription: 'Explore a rider’s races and stage placings in one place.',
     searchLink: 'Open rider search',
-    footer: 'Routes · profiles · results',
+    footer: 'Routes, profiles and results',
     upcoming: 'Route coming soon',
   },
   fr: {
@@ -241,7 +131,7 @@ const STRINGS = {
     searchHeading: 'Trouvez un coureur.',
     searchDescription: 'Explorez ses courses et ses classements d’étape au même endroit.',
     searchLink: 'Ouvrir la recherche',
-    footer: 'Parcours · profils · résultats',
+    footer: 'Parcours, profils et résultats',
     upcoming: 'Parcours à venir',
   },
 };
@@ -250,10 +140,10 @@ const STRINGS = {
    without is listed as "route coming soon". To publish a race, add its
    <year>/<race>.html and set `page` here. */
 const RACES = {
-  giro: { name: 'Giro d’Italia', flag: 'linear-gradient(to right, #008c45 0 33.33%, #f4f5f0 33.33% 66.66%, #cd212a 66.66% 100%)' },
-  tdf: { name: 'Tour de France', flag: 'linear-gradient(to right, #002395 0 33.33%, #f4f5f0 33.33% 66.66%, #ed2939 66.66% 100%)' },
-  femmes: { name: 'Tour de France Femmes', flag: 'linear-gradient(to right, #002395 0 33.33%, #f4f5f0 33.33% 66.66%, #ed2939 66.66% 100%)' },
-  vuelta: { name: 'Vuelta a España', flag: 'linear-gradient(to bottom, #aa151b 0 25%, #f1bf00 25% 75%, #aa151b 75% 100%)' },
+  giro: { name: 'Giro d’Italia', flag: 'flag-it' },
+  tdf: { name: 'Tour de France', flag: 'flag-fr' },
+  femmes: { name: 'Tour de France Femmes', flag: 'flag-fr' },
+  vuelta: { name: 'Vuelta a España', flag: 'flag-es' },
 };
 const SEASONS = [
   { year: '2027', races: [{ id: 'giro', page: 'giro.html' }, { id: 'tdf', page: 'tdf.html' }, { id: 'femmes', page: 'femmes.html' }, { id: 'vuelta' }] },
@@ -326,22 +216,19 @@ function renderRaces(){
     num.className = 'race-num';
     num.textContent = String(i + 1).padStart(2, '0');
     const flag = document.createElement('span');
-    flag.className = 'race-flag';
-    flag.style.background = race.flag;
+    flag.className = 'race-flag ' + race.flag;
     flag.setAttribute('aria-hidden', 'true');
     const name = document.createElement('span');
     name.className = 'race-name';
     name.textContent = race.name;
     left.append(num, flag, name);
-    const end = document.createElement('span');
-    if(r.page){
-      end.className = 'race-arrow';
-      end.textContent = '→';
-    } else {
+    row.append(left);
+    if(!r.page){
+      const end = document.createElement('span');
       end.className = 'race-status';
       end.textContent = t('upcoming');
+      row.append(end);
     }
-    row.append(left, end);
     return row;
   }));
 }

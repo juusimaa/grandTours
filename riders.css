@@ -1,8 +1,15 @@
-html,
+/* Hallmark · shape: app screen · genre: editorial · theme: brand (Modernist, kept) · redesign: full
+ * paper: oklch(96% 0.002 17) · accent: oklch(61% 0.22 33) · display: Archivo · body: Archivo
+ * nav: top bar, back link, wordmark and language switch · signature: the search field, set wide, answering in a stage ledger · states: loading, empty (no match), error, full
+ * axes: light/grotesk-sans/warm · posture: tool under a short title · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V3 · weakest: V, the search keeps the site's one system so it reads as part of the race pages; it differs in leading with the field */
+/* Hallmark · dismissed 23 · the season set large in the brand red is the site's existing footer mark, shared with the hub */
+/* Hallmark · dismissed 41 · accent-ink is only ever set on accent-strong (7:1), never on the bright accent */
+@import url('./style/tokens.css');
+@import url('./style/base.css');
+
 body {
-  min-height: 100%;
-}
-body {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
@@ -11,144 +18,208 @@ main {
   flex: 1;
 }
 a {
-  color: var(--color-text);
+  color: inherit;
   text-decoration: none;
 }
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
 
+/* ---------- top bar, as on the race pages ---------- */
 .search-header {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 20px;
-  min-height: 64px;
-  padding: 16px 24px;
-  border-bottom: 2px solid var(--color-divider);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  padding-inline: max(0px, (100% - var(--container)) / 2);
+  border-bottom: 2px solid var(--color-rule-strong);
 }
 .back-link {
   justify-self: start;
-  font-size: 13px;
+  align-self: center;
+  padding: var(--space-sm) var(--space-lg);
+  font-size: var(--text-sm);
   font-weight: 600;
+  color: var(--color-muted);
 }
-.back-link:hover,
-.race-heading a:hover {
-  color: var(--color-accent-700);
+.back-link:hover {
+  color: var(--color-accent-strong);
+}
+.back-link:active {
+  color: var(--color-ink);
 }
 .wordmark {
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  align-self: center;
+  font-weight: 800;
+}
+.wordmark:hover {
+  color: var(--color-accent-strong);
+}
+.back-link:focus-visible,
+.wordmark:focus-visible,
+.race-heading a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .languages {
   justify-self: end;
   display: flex;
-  gap: 14px;
+  border-left: 1px solid var(--color-rule);
 }
 .langbtn {
   appearance: none;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 var(--space-md);
   border: 0;
+  border-left: 1px solid var(--color-rule);
   background: transparent;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
   cursor: pointer;
-  padding: 0;
-  color: var(--color-neutral-700);
-  font: 600 13px var(--font-heading);
-  letter-spacing: 0.12em;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+.languages .langbtn:first-child {
+  border-left: 0;
+}
+.langbtn:hover {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+.langbtn:active {
+  background: var(--color-paper-3);
 }
 .langbtn.active,
-.langbtn:hover {
-  color: var(--color-accent-700);
+.langbtn.active:hover {
+  background: var(--color-accent-strong);
+  color: var(--color-accent-ink);
+}
+.langbtn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ---------- one column, capped ---------- */
+.search-hero,
+.search-workspace,
+.rider-title,
+.race-result,
+.search-footer {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding-inline: var(--space-lg);
 }
 
 .search-hero {
-  padding: 56px 24px 48px;
-  border-bottom: 2px solid var(--color-divider);
-}
-.kicker {
-  color: var(--color-accent-700);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  padding-block: var(--space-2xl) var(--space-lg);
 }
 .search-hero h1 {
-  margin: 14px 0 18px;
-  font-size: clamp(44px, 9vw, 100px);
-  line-height: 0.92;
-  letter-spacing: -0.02em;
+  max-width: none;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
 }
-.search-hero p {
+.dateline {
+  margin-top: var(--space-sm);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-accent-strong);
+}
+.intro {
   max-width: 58ch;
-  margin: 0;
-  color: var(--color-neutral-700);
-  line-height: 1.5;
+  margin-top: var(--space-sm);
+  color: var(--color-ink-2);
 }
 
+/* ---------- the search ---------- */
 .search-workspace {
-  max-width: 940px;
-  margin: 0 auto;
-  padding: 42px 24px 52px;
+  padding-block: var(--space-lg) var(--space-xl);
 }
 .search-workspace h2 {
-  margin: 0 0 24px;
-  font-size: clamp(24px, 4vw, 36px);
+  margin-bottom: var(--space-md);
+  font-size: var(--text-xl);
+  font-weight: 800;
 }
 .search-workspace label {
   display: block;
-  margin-bottom: 10px;
-  font-size: 13px;
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
+  color: var(--color-muted);
 }
 .search-controls {
   display: flex;
-  min-height: 64px;
+  height: 52px;
 }
 .search-controls input {
   width: 100%;
   min-width: 0;
-  padding: 16px 18px;
-  border: 2px solid var(--color-text);
+  padding: 0 var(--space-md);
+  border: 2px solid var(--color-ink);
   border-right: 0;
   border-radius: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: 500 18px var(--font-body);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  transition: background-color var(--dur-micro) var(--ease-out);
 }
 .search-controls input::placeholder {
-  color: var(--color-neutral-700);
+  color: var(--color-muted);
+}
+.search-controls input:hover:not(:disabled) {
+  background: var(--color-paper-2);
+}
+.search-controls input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.search-controls input:disabled {
+  cursor: wait;
+  border-color: var(--color-muted);
+  background: var(--color-paper-2);
 }
 .search-controls button {
   flex: none;
-  min-width: 130px;
-  padding: 14px 20px;
-  border: 2px solid var(--color-text);
-  background: var(--color-text);
-  color: var(--color-bg);
-  font: 600 15px var(--font-body);
+  min-width: 128px;
+  padding: 0 var(--space-lg);
+  border: 2px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--text-md);
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
 }
 .search-controls button:hover:not(:disabled) {
-  background: var(--color-accent-700);
-  border-color: var(--color-accent-700);
+  background: var(--color-accent-strong);
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-ink);
+}
+.search-controls button:active:not(:disabled) {
+  background: var(--color-ink-2);
+}
+.search-controls button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .search-controls button:disabled {
-  opacity: 0.55;
+  border-color: var(--color-muted);
+  background: var(--color-muted);
+  color: var(--color-paper);
   cursor: wait;
 }
 .search-status {
   min-height: 24px;
-  margin: 14px 0 0;
-  color: var(--color-neutral-700);
-  font-size: 13px;
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 .suggestions {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 2px solid var(--color-divider);
+  border: 2px solid var(--color-ink);
   border-top: 0;
 }
 .suggestions[hidden],
@@ -157,74 +228,102 @@ a {
 }
 .suggestion {
   width: 100%;
-  padding: 13px 18px;
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-md);
   border: 0;
-  border-bottom: 1px solid var(--color-divider);
-  background: var(--color-bg);
-  color: var(--color-text);
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper);
+  color: var(--color-ink);
   text-align: left;
-  font: 600 15px var(--font-body);
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
 }
 .suggestions li:last-child .suggestion {
   border-bottom: 0;
 }
-.suggestion:hover,
+.suggestion:hover {
+  background: var(--color-paper-2);
+}
+.suggestion:active {
+  background: var(--color-paper-3);
+}
 .suggestion:focus-visible {
-  background: var(--color-accent-100);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  background: var(--color-accent-wash);
 }
 
+/* ---------- the rider ---------- */
 .rider-result {
-  border-top: 2px solid var(--color-divider);
+  border-top: 2px solid var(--color-rule-strong);
 }
 .rider-title {
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  padding: 36px 24px;
-  background: var(--color-surface);
+  gap: var(--space-md);
+  padding-block: var(--space-xl) var(--space-lg);
+}
+.result-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-muted);
 }
 .rider-title h2 {
-  margin: 10px 0 0;
-  font-size: clamp(30px, 6vw, 56px);
+  max-width: none;
+  margin-top: var(--space-2xs);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
   line-height: 1;
+  letter-spacing: -0.03em;
 }
 .rider-title > span {
-  padding-bottom: 5px;
-  color: var(--color-neutral-700);
-  font-size: 14px;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-accent-strong);
 }
 .race-result {
-  padding: 28px 24px 40px;
-  border-top: 2px solid var(--color-divider);
+  padding-block: var(--space-lg) var(--space-xl);
 }
 .race-heading {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 2px solid var(--color-rule-strong);
 }
 .race-heading h3 {
-  margin: 0;
-  font-size: clamp(23px, 4vw, 34px);
+  max-width: none;
+  font-size: var(--text-2xl);
+  font-weight: 800;
 }
 .race-heading a {
-  color: var(--color-accent-700);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.race-heading a:hover {
+  color: var(--color-ink);
+}
+.race-heading a:active {
+  color: var(--color-ink-2);
 }
 .race-summary {
-  margin: 12px 0 24px;
-  color: var(--color-neutral-700);
-  font-size: 14px;
+  margin: var(--space-xs) 0 var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 .stage-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 .stage-table caption {
   position: absolute;
@@ -235,18 +334,16 @@ a {
   white-space: nowrap;
 }
 .stage-table th {
-  padding: 12px 14px;
-  border-top: 2px solid var(--color-text);
-  border-bottom: 1px solid var(--color-divider);
-  color: var(--color-neutral-700);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 2px solid var(--color-rule-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-muted);
 }
 .stage-table td {
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--color-divider);
-  font-size: 14px;
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-sm);
 }
 .stage-table th:nth-child(2),
 .stage-table td:nth-child(2) {
@@ -258,60 +355,73 @@ a {
 }
 .data-note,
 .empty-stages {
-  color: var(--color-neutral-700);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.5;
+  color: var(--color-muted);
 }
 .data-note {
-  margin: 14px 0 0;
+  margin-top: var(--space-sm);
 }
 .empty-stages {
-  margin: 0;
-  padding: 20px;
-  background: var(--color-surface);
+  padding: var(--space-md);
+  background: var(--color-paper-2);
 }
+
+/* ---------- footer ---------- */
 .search-footer {
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
-  padding: 32px 24px 40px;
-  border-top: 2px solid var(--color-divider);
+  gap: var(--space-lg);
+  max-width: var(--container);
+  padding-block: var(--space-xl);
+  border-top: 1px solid var(--color-rule);
 }
 .search-footer > span:first-child {
-  color: var(--color-neutral-700);
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 .footer-year {
-  color: var(--color-accent);
-  font-size: clamp(40px, 8vw, 88px);
-  font-weight: 700;
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  font-weight: 800;
   line-height: 0.85;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
 }
 .no-script {
-  margin: 24px;
+  margin: var(--space-lg);
 }
 
 @media (max-width: 600px) {
   .search-header {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .wordmark {
     display: none;
   }
-  .search-hero {
-    padding: 42px 24px 36px;
+  .back-link {
+    padding-inline: var(--space-md);
   }
-  .search-workspace {
-    padding-block: 34px 42px;
+  .langbtn {
+    min-width: 44px;
+    padding: 0 var(--space-sm);
+  }
+  .search-hero,
+  .search-workspace,
+  .rider-title,
+  .race-result,
+  .search-footer {
+    padding-inline: var(--space-md);
+  }
+  .search-hero {
+    padding-top: var(--space-xl);
   }
   .search-controls button {
-    min-width: 98px;
-    padding-inline: 12px;
+    min-width: 96px;
+    padding-inline: var(--space-sm);
   }
   .search-controls input {
-    font-size: 16px;
+    font-size: var(--text-md);
   }
 }
