@@ -86,4 +86,22 @@ describe('search box', () => {
     expect(t.doc.querySelector('label')!.textContent).toBe('Ajaja, joukkue tai pyörämerkki');
     expect(t.headings()).toContain('Joukkueet');
   });
+
+  it('Enter opens an exact match that is beyond the five shown', async () => {
+    // No real rider, team or brand is a substring of five others, so use synthetic data.
+    const names = ['Aa Bo Ann', 'Ab Bo Ann', 'Ac Bo Ann', 'Ad Bo Ann', 'Ae Bo Ann', 'Bo Ann'];
+    const data = { teams: names.map((name, i) => ({ name: `Team ${i}`, riders: [{ name }] })) };
+    const page = openHtml(
+      `<script>window.fetch = async file => ({ ok: !file.includes('equipment'), json: async () => (${JSON.stringify(data)}) });</script>${BOX}<script>mountSearchBox(document.getElementById('box'), { lang: 'en' });</script>`,
+      'index.html',
+    );
+    const clicked: (string | null)[] = [];
+    page.window.document.addEventListener('click', e => { e.preventDefault(); clicked.push((e.target as Element).getAttribute('href')); }, true);
+    const input = page.window.document.querySelector('input')!;
+    await waitFor(() => !input.disabled);
+    typeInto(page, 'Bo Ann');
+    expect(page.window.document.querySelectorAll('a.suggestion[data-kind=rider]')).toHaveLength(5);
+    page.window.document.querySelector('form')!.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+    expect(clicked).toEqual(['riders.html?q=Bo%20Ann']);
+  });
 });

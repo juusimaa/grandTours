@@ -231,9 +231,16 @@ function mountSearchBox(
         ...found.brands.filter(b => b.key === needle).map(b => 'teams.html?brand=' + encodeURIComponent(b.name)),
       ];
       const links = list.querySelectorAll<HTMLAnchorElement>('a.suggestion');
-      // Compare by href so the exact match is the link actually shown.
-      const target = exact.length === 1 ? [...links].find(a => a.getAttribute('href') === exact[0]) : links.length === 1 ? links[0] : undefined;
-      if (target) { target.click(); return; }
+      const href = exact.length === 1 ? exact[0] : links.length === 1 ? links[0].getAttribute('href') : null;
+      if (href) {
+        // The exact match may be beyond the display cap, so click a link built for it.
+        const a = document.createElement('a');
+        a.href = href;
+        root.append(a); // attached so the click bubbles like a real link click
+        a.click();
+        a.remove();
+        return;
+      }
     }
     render();
   }
