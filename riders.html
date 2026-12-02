@@ -31,17 +31,18 @@
     <p class="intro" id="intro"></p>
   </section>
 
-  <section class="search-workspace" aria-labelledby="formHeading">
-    <h2 id="formHeading"></h2>
-    <form id="searchForm" role="search" autocomplete="off">
-      <label for="riderQuery" id="searchLabel"></label>
-      <div class="search-controls">
-        <input id="riderQuery" name="q" type="search" enterkeyhint="search" spellcheck="false" disabled>
-        <button type="submit" id="searchButton" disabled></button>
-      </div>
-    </form>
-    <ul id="suggestions" class="suggestions" aria-label="Rider suggestions" hidden></ul>
-    <p id="searchStatus" class="search-status" role="status" aria-live="polite"></p>
+  <section class="search-workspace" aria-label="Search">
+    <div class="search-box" id="siteSearch">
+      <form role="search" autocomplete="off">
+        <label for="searchQuery"></label>
+        <div class="search-controls">
+          <input id="searchQuery" type="search" enterkeyhint="search" spellcheck="false" disabled>
+          <button type="submit" disabled></button>
+        </div>
+        <p class="search-status" role="status" aria-live="polite"></p>
+        <ul class="suggestions" hidden></ul>
+      </form>
+    </div>
   </section>
 
   <section id="riderResult" class="rider-result" aria-labelledby="riderName" hidden>
@@ -62,22 +63,14 @@
 </footer>
 
 <noscript><p class="no-script">Rider search needs JavaScript. / Ajajahaku tarvitsee JavaScriptin. / La recherche nécessite JavaScript.</p></noscript>
+<script src="dist/search-box.js"></script>
 <script>
 const LANG_KEY = 'tdf2026-lang';
-const RACES = [
-  { id: 'giro', name: 'Giro d’Italia', href: '2026/giro.html' },
-  { id: 'tdf', name: 'Tour de France', href: '2026/tdf.html' },
-  { id: 'femmes', name: 'Tour de France Femmes', href: '2026/femmes.html' },
-  { id: 'vuelta', name: 'Vuelta a España', href: '2026/vuelta.html' },
-];
+const RACES = SEARCH_RACES;
 const STRINGS = {
   fi: {
     back: 'Kilpailut', kicker: 'Ajajahaku, kausi 2026', title: 'Etsi ajaja.',
     intro: 'Hae ajajaa kaikista neljästä kilpailusta ja katso saatavilla olevat etappisijoitukset.',
-    form: 'Hae nimellä', label: 'Ajajan nimi', placeholder: 'Kirjoita ajajan nimi',
-    button: 'Hae', loading: 'Ladataan ajajia…', ready: 'Kirjoita vähintään kaksi merkkiä.',
-    noMatch: 'Ajajaa ei löytynyt. Kokeile toista nimeä.',
-    choose: 'Valitse ajaja alla olevista osumista.', loadError: 'Ajajatietojen lataaminen epäonnistui.',
     stageError: 'Etappitulosten lataaminen epäonnistui.',
     result: 'Ajajan tulokset', races: n => `${n} kilpailua`,
     gc: 'Kokonaiskilpailu', stage: 'Etappi', position: 'Sija', time: 'Aika / ero',
@@ -88,10 +81,7 @@ const STRINGS = {
   en: {
     back: 'Races', kicker: 'Rider search, 2026 season', title: 'Find a rider.',
     intro: 'Search across all four races and explore the stage placings available for each rider.',
-    form: 'Search by name', label: 'Rider name', placeholder: 'Type a rider’s name',
-    button: 'Search', loading: 'Loading riders…', ready: 'Type at least two characters.',
-    noMatch: 'No rider found. Try another name.', choose: 'Choose a rider from the matches below.',
-    loadError: 'Could not load rider data.', stageError: 'Could not load stage results.',
+    stageError: 'Could not load stage results.',
     result: 'Rider results', races: n => `${n} ${n === 1 ? 'race' : 'races'}`,
     gc: 'General classification', stage: 'Stage', position: 'Position', time: 'Time / gap',
     openRace: 'Open race', noStages: 'Stage placings are not available in this data.',
@@ -101,11 +91,7 @@ const STRINGS = {
   fr: {
     back: 'Courses', kicker: 'Recherche de coureurs, saison 2026', title: 'Trouvez un coureur.',
     intro: 'Recherchez dans les quatre courses et explorez les classements d’étape disponibles.',
-    form: 'Rechercher par nom', label: 'Nom du coureur', placeholder: 'Saisissez un nom',
-    button: 'Rechercher', loading: 'Chargement des coureurs…', ready: 'Saisissez au moins deux caractères.',
-    noMatch: 'Aucun coureur trouvé. Essayez un autre nom.',
-    choose: 'Choisissez un coureur parmi les résultats ci-dessous.',
-    loadError: 'Impossible de charger les coureurs.', stageError: 'Impossible de charger les étapes.',
+    stageError: 'Impossible de charger les étapes.',
     result: 'Résultats du coureur', races: n => `${n} ${n === 1 ? 'course' : 'courses'}`,
     gc: 'Classement général', stage: 'Étape', position: 'Place', time: 'Temps / écart',
     openRace: 'Voir la course', noStages: 'Les classements d’étape ne sont pas disponibles dans ces données.',
@@ -125,35 +111,19 @@ function detectLang() {
   return 'en';
 }
 let lang = detectLang();
+const searchBox = mountSearchBox(document.getElementById('siteSearch'), {
+  lang,
+  onInput: () => { selected = null; requestId++; result.hidden = true; },
+});
 let riders = [];
 let selected = null;
 let requestId = 0;
 const resultsCache = new Map();
-const input = document.getElementById('riderQuery');
-const suggestions = document.getElementById('suggestions');
-const status = document.getElementById('searchStatus');
+const input = document.getElementById('searchQuery');
 const result = document.getElementById('riderResult');
 const raceResults = document.getElementById('raceResults');
 
 function t(key) { return STRINGS[lang][key]; }
-function normalize(value) {
-  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-}
-// Race-specific sponsor names that belong to one season-long team (same as teams.html).
-const TEAM_ALIASES = { teampicnicpostnlraisin: 'teampicnicpostnl' };
-function teamKey(name) {
-  const key = normalize(name).replace(/ /g, '');
-  return TEAM_ALIASES[key] || key;
-}
-// Start lists spell some riders differently between races ("Derek GEE" / "Derek JAMES GEE").
-// Same rider: same nationality, a shared team, and every word of the shorter name in the longer one.
-// The team check keeps apart namesakes such as the two Jefferson CEPEDAs (EF and Movistar).
-function sameRider(a, b) {
-  if (a.nat !== b.nat || !a.teams.some(team => b.teams.includes(team))) return false;
-  const [short, long] = [a.key.split(' '), b.key.split(' ')].sort((x, y) => x.length - y.length);
-  return short.length >= 2 && short.every(word => long.includes(word));
-}
 function el(tag, className, value) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -167,49 +137,14 @@ function renderLanguage() {
   document.getElementById('kicker').textContent = t('kicker');
   document.getElementById('pageTitle').textContent = t('title');
   document.getElementById('intro').textContent = t('intro');
-  document.getElementById('formHeading').textContent = t('form');
-  document.getElementById('searchLabel').textContent = t('label');
-  document.getElementById('searchButton').textContent = t('button');
   document.getElementById('resultKicker').textContent = t('result');
   document.getElementById('footerNote').textContent = t('footer');
-  input.placeholder = t('placeholder');
   document.querySelectorAll('#langSel .langbtn').forEach(button => {
     const active = button.dataset.lang === lang;
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
   if (selected) renderSelected();
-  else status.textContent = riders.length ? t('ready') : t('loading');
-}
-
-function matches(query) {
-  const needle = normalize(query);
-  return needle.length < 2 ? [] : riders.filter(person => person.keys.some(key => key.includes(needle)));
-}
-function renderSuggestions() {
-  suggestions.replaceChildren();
-  const query = input.value.trim();
-  if (normalize(query).length < 2) {
-    suggestions.hidden = true;
-    status.textContent = t('ready');
-    return;
-  }
-  const found = matches(query);
-  if (!found.length) {
-    suggestions.hidden = true;
-    status.textContent = t('noMatch');
-    return;
-  }
-  found.slice(0, 8).forEach(person => {
-    const item = el('li');
-    const button = el('button', 'suggestion', person.name);
-    button.type = 'button';
-    button.addEventListener('click', () => select(person));
-    item.append(button);
-    suggestions.append(item);
-  });
-  suggestions.hidden = false;
-  status.textContent = t('choose');
 }
 
 function stageData(race) {
@@ -254,7 +189,6 @@ async function renderSelected() {
   document.getElementById('riderName').textContent = person.name;
   document.getElementById('riderMeta').textContent = `${person.nat}, ${t('races')(person.entries.length)}`;
   raceResults.replaceChildren();
-  status.textContent = '';
   for (const entry of person.entries) {
     const section = el('section', 'race-result');
     const heading = el('div', 'race-heading');
@@ -301,79 +235,30 @@ async function renderSelected() {
 function select(person) {
   selected = person;
   input.value = person.name;
-  suggestions.hidden = true;
   const url = new URL(window.location.href);
   url.searchParams.set('q', person.name);
   history.replaceState(null, '', url);
   renderSelected();
 }
 
-document.getElementById('searchForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const found = matches(input.value);
-  const exact = found.find(person => person.keys.includes(normalize(input.value)));
-  if (exact || found.length === 1) select(exact || found[0]);
-  else renderSuggestions();
-});
-input.addEventListener('input', () => {
-  selected = null;
-  requestId++;
-  result.hidden = true;
-  renderSuggestions();
-});
 document.querySelectorAll('#langSel .langbtn').forEach(button => {
   button.addEventListener('click', () => {
     lang = button.dataset.lang;
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    searchBox.setLang(lang);
     renderLanguage();
   });
 });
 
 renderLanguage();
-Promise.all(RACES.map(async race => {
-  const response = await fetch(`data/2026/${race.id}2026-riders.json`);
-  if (!response.ok) throw new Error('HTTP ' + response.status);
-  return { race, data: await response.json() };
-})).then(files => {
-  const people = new Map();
-  files.forEach(({ race, data }) => {
-    (data.teams || []).forEach(team => {
-      (team.riders || []).forEach(rider => {
-        const key = normalize(rider.name);
-        const identity = `${key}|${rider.nat || ''}`;
-        if (!people.has(identity)) people.set(identity, { key, name: rider.name, nat: rider.nat || '', teams: [], entries: [] });
-        const person = people.get(identity);
-        person.entries.push({ race, team: team.name, rider });
-        person.teams.push(teamKey(team.name));
-      });
-    });
-  });
-  const merged = [];
-  people.forEach(person => {
-    const same = merged.find(other => sameRider(other, person));
-    if (!same) {
-      merged.push({ ...person, keys: [person.key] });
-      return;
-    }
-    same.keys.push(person.key);
-    same.teams.push(...person.teams);
-    same.entries.push(...person.entries);
-    same.entries.sort((a, b) => RACES.indexOf(a.race) - RACES.indexOf(b.race));
-    // Show the fuller spelling.
-    if (person.key.split(' ').length > same.key.split(' ').length) Object.assign(same, { key: person.key, name: person.name });
-  });
-  riders = merged.sort((a, b) => a.name.localeCompare(b.name));
-  input.disabled = false;
-  document.getElementById('searchButton').disabled = false;
-  status.textContent = t('ready');
+loadSearchIndex().then(index => {
+  riders = index.riders;
   const query = new URLSearchParams(window.location.search).get('q');
-  if (query) {
-    input.value = query;
-    const exact = riders.find(person => person.keys.includes(normalize(query)));
-    if (exact) select(exact);
-    else renderSuggestions();
-  }
-}).catch(() => { status.textContent = t('loadError'); });
+  if (!query) return;
+  const exact = riders.find(person => person.keys.includes(normalize(query)));
+  if (exact) select(exact);
+  else searchBox.show(query);
+}).catch(() => {});
 </script>
 <script data-goatcounter="https://grandtours.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
