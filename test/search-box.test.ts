@@ -48,7 +48,7 @@ describe('search box', () => {
     typeInto(t.page, 'canyon');
     expect(t.headings()).toEqual(expect.arrayContaining(['Teams', 'Bike brands']));
     const brand = t.links('brand')[0];
-    expect(brand.textContent).toBe('Canyon5 teams');
+    expect(brand.textContent).toBe('Canyon 5 teams');
     expect(brand.querySelector('.suggestion-count')!.textContent).toBe('5 teams');
     expect(brand.getAttribute('href')).toBe('teams.html?brand=Canyon');
     expect(t.links('team').some((a) => a.textContent!.toUpperCase().includes('CANYON//SRAM'))).toBe(

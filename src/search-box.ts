@@ -313,7 +313,7 @@ function mountSearchBox(
           const count = document.createElement('span');
           count.className = 'suggestion-count';
           count.textContent = link.count;
-          a.append(count);
+          a.append(' ', count);
         }
         item.append(a);
         list.append(item);
