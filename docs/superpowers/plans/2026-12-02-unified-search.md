@@ -23,7 +23,7 @@
 ## Review Focus
 
 1. "canyon" matches the team CANYON//SRAM and the brand Canyon: both groups show, and Enter keeps the list open (Task 1).
-2. Accent-free typing: "cervelo" finds Cervélo, "pogacar" finds Pogačar (Task 1).
+2. Accent-free typing: "cervelo" finds Cervélo (Task 1).
 3. Equipment file missing: box still suggests riders and teams, no brand group, no error status (Task 1).
 4. A non-exact `?q=` on the rider or team page fills the box and shows grouped suggestions instead of a blank page (Tasks 3 and 4).
 5. Landing page fetches nothing until the box is focused (Task 2).
@@ -80,7 +80,7 @@
 
 - [ ] **Step 1: Write the failing tests** in `test/search-box.test.ts`. Each test calls `openHtml` with a bare page: `<script src="dist/search-box.js"></script><div id="box"><form><label></label><input type="search"><button type="submit"></button></form><ul class="suggestions" hidden></ul><p class="search-status"></p></div>` plus the inlined module, then calls `mountSearchBox(document.getElementById('box'), { lang: 'en' })` from a page script. Tests:
   - `groups a team and a brand that share a name` — type "canyon": group headings include `Teams` and `Bike brands`; a `[data-kind=brand]` link has text `Canyon · 5 teams` and href `teams.html?brand=Canyon`; a `[data-kind=team]` link's text upper-cased contains `CANYON//SRAM`.
-  - `matches without accents` — "cervelo" → brand text `Cervélo · 2 teams`; "pogacar" → a rider link whose href starts `riders.html?q=` and text contains `POGA`.
+  - `matches without accents` — "cervelo" → brand text `Cervélo · 2 teams`; "pogacar" → a rider link with href `riders.html?q=Tadej%20POGACAR`.
   - `Enter opens a single exact match and keeps several matches open` — record clicks with `document.addEventListener('click', e => { e.preventDefault(); clicked.push(e.target.getAttribute('href')) }, true)`. Type `Jonas VINGEGAARD` + submit → `clicked` is `['riders.html?q=Jonas%20VINGEGAARD']`. Type `canyon` + submit → `teams.html?brand=Canyon` (the brand is the only exact match; CANYON//SRAM is not). Type `can` + submit → nothing more clicked, suggestions visible.
   - `works without the equipment file` — `missing: ['data/2026/team-equipment.json']`; "canyon" shows a Teams group, no `[data-kind=brand]`, status is `Choose from the matches below.`
   - `lazy box fetches nothing until focused` — `lazy: true`: after 50 ms `__fetched` is empty and the input is enabled; dispatch `focus` → `__fetched` contains the four riders files.
