@@ -217,6 +217,7 @@ function mountSearchBox(
 
   function load(): Promise<void> {
     started = true;
+    failed = false; // a retry after a failed load starts clean
     return loadSearchIndex()
       .then((loaded) => {
         index = loaded;
