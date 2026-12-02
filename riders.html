@@ -249,7 +249,10 @@ async function renderSelected() {
     raceLink.href = entry.race.href;
     heading.append(raceTitle, raceLink);
     section.append(heading);
-    const summary = el('p', 'race-summary', `${entry.team}. ${t('gc')}: ${entry.rider.gcPos ? '#' + entry.rider.gcPos : entry.rider.status || '—'}`);
+    const summary = el('p', 'race-summary');
+    const teamLink = el('a', 'team-link', entry.team);
+    teamLink.href = `teams.html?q=${encodeURIComponent(entry.team)}`;
+    summary.append(teamLink, `. ${t('gc')}: ${entry.rider.gcPos ? '#' + entry.rider.gcPos : entry.rider.status || '—'}`);
     section.append(summary);
     raceResults.append(section);
     try {

@@ -53,7 +53,8 @@ a {
 }
 .back-link:focus-visible,
 .wordmark:focus-visible,
-.race-heading a:focus-visible {
+.race-heading a:focus-visible,
+.team-link:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -318,6 +319,21 @@ a {
   margin: var(--space-xs) 0 var(--space-lg);
   font-size: var(--text-sm);
   color: var(--color-muted);
+}
+.team-link {
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-micro) var(--ease-out);
+}
+.team-link:hover {
+  color: var(--color-accent-strong);
+  text-decoration-color: currentColor;
+}
+.team-link:active {
+  color: var(--color-ink-2);
 }
 .stage-table {
   width: 100%;

@@ -95,6 +95,9 @@ describe('rider search pages', () => {
       );
 
       expect(document.getElementById('riderName')?.textContent).toBe('Jonas VINGEGAARD');
+      expect(giro()?.querySelector('.race-summary .team-link')?.getAttribute('href')).toBe(
+        'teams.html?q=TEAM%20VISMA%20%7C%20LEASE%20A%20BIKE',
+      );
       expect(
         giro()?.querySelector('.stage-table tbody tr:first-child td:nth-child(2)')?.textContent,
       ).toBe('76');
