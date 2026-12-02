@@ -140,6 +140,20 @@ function normalize(value) {
   return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
+// Race-specific sponsor names that belong to one season-long team (same as teams.html).
+const TEAM_ALIASES = { teampicnicpostnlraisin: 'teampicnicpostnl' };
+function teamKey(name) {
+  const key = normalize(name).replace(/ /g, '');
+  return TEAM_ALIASES[key] || key;
+}
+// Start lists spell some riders differently between races ("Derek GEE" / "Derek JAMES GEE").
+// Same rider: same nationality, a shared team, and every word of the shorter name in the longer one.
+// The team check keeps apart namesakes such as the two Jefferson CEPEDAs (EF and Movistar).
+function sameRider(a, b) {
+  if (a.nat !== b.nat || !a.teams.some(team => b.teams.includes(team))) return false;
+  const [short, long] = [a.key.split(' '), b.key.split(' ')].sort((x, y) => x.length - y.length);
+  return short.length >= 2 && short.every(word => long.includes(word));
+}
 function el(tag, className, value) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -170,7 +184,7 @@ function renderLanguage() {
 
 function matches(query) {
   const needle = normalize(query);
-  return needle.length < 2 ? [] : riders.filter(person => person.key.includes(needle));
+  return needle.length < 2 ? [] : riders.filter(person => person.keys.some(key => key.includes(needle)));
 }
 function renderSuggestions() {
   suggestions.replaceChildren();
@@ -249,7 +263,10 @@ async function renderSelected() {
     raceLink.href = entry.race.href;
     heading.append(raceTitle, raceLink);
     section.append(heading);
-    const summary = el('p', 'race-summary', `${entry.team}. ${t('gc')}: ${entry.rider.gcPos ? '#' + entry.rider.gcPos : entry.rider.status || '—'}`);
+    const summary = el('p', 'race-summary');
+    const teamLink = el('a', 'team-link', entry.team);
+    teamLink.href = `teams.html?q=${encodeURIComponent(entry.team)}`;
+    summary.append(teamLink, `. ${t('gc')}: ${entry.rider.gcPos ? '#' + entry.rider.gcPos : entry.rider.status || '—'}`);
     section.append(summary);
     raceResults.append(section);
     try {
@@ -294,7 +311,7 @@ function select(person) {
 document.getElementById('searchForm').addEventListener('submit', event => {
   event.preventDefault();
   const found = matches(input.value);
-  const exact = found.find(person => person.key === normalize(input.value));
+  const exact = found.find(person => person.keys.includes(normalize(input.value)));
   if (exact || found.length === 1) select(exact || found[0]);
   else renderSuggestions();
 });
@@ -324,19 +341,35 @@ Promise.all(RACES.map(async race => {
       (team.riders || []).forEach(rider => {
         const key = normalize(rider.name);
         const identity = `${key}|${rider.nat || ''}`;
-        if (!people.has(identity)) people.set(identity, { key, name: rider.name, nat: rider.nat || '', entries: [] });
-        people.get(identity).entries.push({ race, team: team.name, rider });
+        if (!people.has(identity)) people.set(identity, { key, name: rider.name, nat: rider.nat || '', teams: [], entries: [] });
+        const person = people.get(identity);
+        person.entries.push({ race, team: team.name, rider });
+        person.teams.push(teamKey(team.name));
       });
     });
   });
-  riders = [...people.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const merged = [];
+  people.forEach(person => {
+    const same = merged.find(other => sameRider(other, person));
+    if (!same) {
+      merged.push({ ...person, keys: [person.key] });
+      return;
+    }
+    same.keys.push(person.key);
+    same.teams.push(...person.teams);
+    same.entries.push(...person.entries);
+    same.entries.sort((a, b) => RACES.indexOf(a.race) - RACES.indexOf(b.race));
+    // Show the fuller spelling.
+    if (person.key.split(' ').length > same.key.split(' ').length) Object.assign(same, { key: person.key, name: person.name });
+  });
+  riders = merged.sort((a, b) => a.name.localeCompare(b.name));
   input.disabled = false;
   document.getElementById('searchButton').disabled = false;
   status.textContent = t('ready');
   const query = new URLSearchParams(window.location.search).get('q');
   if (query) {
     input.value = query;
-    const exact = riders.find(person => person.key === normalize(query));
+    const exact = riders.find(person => person.keys.includes(normalize(query)));
     if (exact) select(exact);
     else renderSuggestions();
   }
