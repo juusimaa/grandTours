@@ -242,8 +242,20 @@ function stageWins(data, key) {
   }).length;
 }
 
+// Same rule as riders.html: within one team, a rider spelled differently between races counts once.
+function sameRider(a, b) {
+  if (a.nat !== b.nat) return false;
+  if (a.key === b.key) return true;
+  const [short, long] = [a.key.split(' '), b.key.split(' ')].sort((x, y) => x.length - y.length);
+  return short.length >= 2 && short.every(word => long.includes(word));
+}
 function riderCount(team) {
-  return new Set(team.entries.flatMap(entry => (entry.team.riders || []).map(rider => normalize(rider.name)))).size;
+  const people = [];
+  team.entries.forEach(entry => (entry.team.riders || []).forEach(rider => {
+    const person = { key: normalize(rider.name), nat: rider.nat || '' };
+    if (!people.some(other => sameRider(other, person))) people.push(person);
+  }));
+  return people.length;
 }
 
 function renderLedger(team, currentRequest) {

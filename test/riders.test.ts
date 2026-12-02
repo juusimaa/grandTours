@@ -124,4 +124,41 @@ describe('rider search pages', () => {
       page.window.close();
     }
   });
+
+  it('merges a rider spelled differently between races, but keeps namesakes on other teams apart', async () => {
+    const page = new JSDOM(readFileSync(resolve(root, 'riders.html'), 'utf8'), {
+      url: 'https://example.test/riders.html',
+      runScripts: 'dangerously',
+      beforeParse(window) {
+        (window as any).fetch = async (path: string) => ({
+          ok: true,
+          json: async () => JSON.parse(readFileSync(resolve(root, path), 'utf8')),
+        });
+      },
+    });
+    try {
+      const { document, Event } = page.window;
+      const input = document.getElementById('riderQuery') as HTMLInputElement;
+      await waitFor(() => !input.disabled);
+      const suggest = (query: string) => {
+        input.value = query;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return [...document.querySelectorAll('#suggestions button')].map((b) => b.textContent);
+      };
+
+      // Giro lists "Derek GEE", the Tour "Derek JAMES GEE": one rider, both races, fuller name.
+      expect(suggest('Derek Gee')).toEqual(['Derek JAMES GEE']);
+      (document.querySelector('#suggestions button') as HTMLButtonElement).click();
+      await waitFor(() => document.querySelectorAll('.race-result').length === 2);
+      expect([...document.querySelectorAll('.race-result h3')].map((h) => h.textContent)).toEqual([
+        'Giro d’Italia',
+        'Tour de France',
+      ]);
+
+      // Two Ecuadorian Jefferson CEPEDAs ride for EF and Movistar: they stay two riders.
+      expect(suggest('Cepeda').length).toBe(2);
+    } finally {
+      page.window.close();
+    }
+  });
 });

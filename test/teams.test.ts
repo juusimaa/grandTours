@@ -51,6 +51,8 @@ describe('team search page', () => {
         ledger().find((item) => item.querySelector('.ledger-name')?.textContent === name);
       expect(race('Tour de France')?.querySelector('.ledger-place strong')?.textContent).toBe('1');
       expect(race('Tour de France')?.querySelector('.ledger-wins')?.textContent).toMatch(/^1 /);
+      // Derek GEE (Giro) and Derek JAMES GEE (Tour) are one rider: 28, not 29.
+      expect(document.getElementById('teamMeta')?.textContent).toContain('28');
       expect(document.querySelectorAll('#rosters .race-result').length).toBe(4);
       expect(document.querySelector('#equipment .kit-row dd')?.textContent).toBe('Trek');
       expect(document.querySelector('#rosters .rider-link')?.getAttribute('href')).toMatch(
