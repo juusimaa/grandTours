@@ -11,13 +11,34 @@ function open(options = '{ lang: "en" }', missing: string[] = []) {
     { missing },
   );
   const doc = page.window.document;
-  const links = (kind: string) => [...doc.querySelectorAll(`a.suggestion[data-kind=${kind}]`)] as HTMLAnchorElement[];
-  const headings = () => [...doc.querySelectorAll('li.suggestion-group')].map(li => li.textContent);
-  const submit = () => doc.querySelector('form')!.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+  const links = (kind: string) =>
+    [...doc.querySelectorAll(`a.suggestion[data-kind=${kind}]`)] as HTMLAnchorElement[];
+  const headings = () =>
+    [...doc.querySelectorAll('li.suggestion-group')].map((li) => li.textContent);
+  const submit = () =>
+    doc
+      .querySelector('form')!
+      .dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
   const clicked: (string | null)[] = [];
-  doc.addEventListener('click', e => { e.preventDefault(); clicked.push((e.target as Element).getAttribute('href')); }, true);
+  doc.addEventListener(
+    'click',
+    (e) => {
+      e.preventDefault();
+      clicked.push((e.target as Element).getAttribute('href'));
+    },
+    true,
+  );
   const input = doc.querySelector('input')!;
-  return { page, doc, links, headings, submit, clicked, input, status: doc.querySelector('.search-status')! };
+  return {
+    page,
+    doc,
+    links,
+    headings,
+    submit,
+    clicked,
+    input,
+    status: doc.querySelector('.search-status')!,
+  };
 }
 
 describe('search box', () => {
@@ -27,18 +48,23 @@ describe('search box', () => {
     typeInto(t.page, 'canyon');
     expect(t.headings()).toEqual(expect.arrayContaining(['Teams', 'Bike brands']));
     const brand = t.links('brand')[0];
-    expect(brand.textContent).toBe('Canyon · 5 teams');
+    expect(brand.textContent).toBe('Canyon5 teams');
+    expect(brand.querySelector('.suggestion-count')!.textContent).toBe('5 teams');
     expect(brand.getAttribute('href')).toBe('teams.html?brand=Canyon');
-    expect(t.links('team').some(a => a.textContent!.toUpperCase().includes('CANYON//SRAM'))).toBe(true);
+    expect(t.links('team').some((a) => a.textContent!.toUpperCase().includes('CANYON//SRAM'))).toBe(
+      true,
+    );
   });
 
   it('matches without accents', async () => {
     const t = open();
     await waitFor(() => !t.input.disabled);
     typeInto(t.page, 'cervelo');
-    expect(t.links('brand')[0].textContent).toBe('Cervélo · 2 teams');
+    expect(t.links('brand')[0].querySelector('.suggestion-count')!.textContent).toBe('2 teams');
     typeInto(t.page, 'pogacar');
-    expect(t.links('rider').map(a => a.getAttribute('href'))).toContain('riders.html?q=Tadej%20POGACAR');
+    expect(t.links('rider').map((a) => a.getAttribute('href'))).toContain(
+      'riders.html?q=Tadej%20POGACAR',
+    );
   });
 
   it('Enter opens a single exact match and keeps several matches open', async () => {
@@ -53,7 +79,7 @@ describe('search box', () => {
     expect(t.clicked).toHaveLength(2);
     typeInto(t.page, 'can');
     t.submit();
-    await new Promise(r => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 20));
     expect(t.clicked).toHaveLength(2);
     expect(t.doc.querySelector<HTMLElement>('ul.suggestions')!.hidden).toBe(false);
   });
@@ -69,13 +95,21 @@ describe('search box', () => {
 
   it('lazy box fetches nothing until focused', async () => {
     const t = open('{ lang: "en", lazy: true }');
-    await new Promise(r => setTimeout(r, 50));
+    await new Promise((r) => setTimeout(r, 50));
     const fetched = (t.page.window as any).__fetched as string[];
     expect(fetched).toEqual([]);
+    expect(t.status.textContent).toBe('Type at least two characters.');
     expect(t.input.disabled).toBe(false);
     t.input.dispatchEvent(new t.page.window.Event('focus'));
     await waitFor(() => fetched.length >= 4);
-    for (const race of ['giro', 'tdf', 'femmes', 'vuelta']) expect(fetched).toContain(`data/2026/${race}2026-riders.json`);
+    for (const race of ['giro', 'tdf', 'femmes', 'vuelta'])
+      expect(fetched).toContain(`data/2026/${race}2026-riders.json`);
+  });
+
+  it('shows an error when a riders file is missing', async () => {
+    const t = open('{ lang: "en", lazy: true }', ['data/2026/giro2026-riders.json']);
+    t.input.dispatchEvent(new t.page.window.Event('focus'));
+    await waitFor(() => t.status.textContent === 'Could not load search data.');
   });
 
   it('switches language', async () => {
@@ -96,12 +130,21 @@ describe('search box', () => {
       'index.html',
     );
     const clicked: (string | null)[] = [];
-    page.window.document.addEventListener('click', e => { e.preventDefault(); clicked.push((e.target as Element).getAttribute('href')); }, true);
+    page.window.document.addEventListener(
+      'click',
+      (e) => {
+        e.preventDefault();
+        clicked.push((e.target as Element).getAttribute('href'));
+      },
+      true,
+    );
     const input = page.window.document.querySelector('input')!;
     await waitFor(() => !input.disabled);
     typeInto(page, 'Bo Ann');
     expect(page.window.document.querySelectorAll('a.suggestion[data-kind=rider]')).toHaveLength(5);
-    page.window.document.querySelector('form')!.dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
+    page.window.document
+      .querySelector('form')!
+      .dispatchEvent(new page.window.Event('submit', { bubbles: true, cancelable: true }));
     expect(clicked).toEqual(['riders.html?q=Bo%20Ann']);
   });
 });

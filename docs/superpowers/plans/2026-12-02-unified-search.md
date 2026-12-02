@@ -33,11 +33,13 @@
 ### Task 1: Shared search module
 
 **Files:**
+
 - Create: `src/search-box.ts`
 - Create: `test/page.ts` (test helper)
 - Create: `test/search-box.test.ts`
 
 **Interfaces:**
+
 - Produces (globals, defined at top level of `dist/search-box.js`):
   - `type SearchLang = 'fi' | 'en' | 'fr'`
   - `type SearchRace = { id: string; name: string; href: string }`
@@ -63,18 +65,18 @@
 - Submit (Enter): an exact match is a rider whose `keys` include the needle, a team whose `key === teamKey(query)`, or a brand whose `key === needle`. If exactly one exact match exists, or exactly one suggestion in total, call `.click()` on that suggestion's link; otherwise render suggestions.
 - Strings (`SEARCH_STRINGS[lang]`):
 
-| key | en | fi | fr |
-|---|---|---|---|
-| label | Rider, team or bike brand | Ajaja, joukkue tai pyörämerkki | Coureur, équipe ou marque de vélo |
-| placeholder | Type a name | Kirjoita nimi | Saisissez un nom |
-| button | Search | Hae | Rechercher |
-| ready | Type at least two characters. | Kirjoita vähintään kaksi merkkiä. | Saisissez au moins deux caractères. |
-| loading | Loading search… | Ladataan hakua… | Chargement de la recherche… |
-| noMatch | Nothing found. Try another name. | Ei osumia. Kokeile toista nimeä. | Aucun résultat. Essayez un autre nom. |
-| choose | Choose from the matches below. | Valitse alla olevista osumista. | Choisissez parmi les résultats ci-dessous. |
-| loadError | Could not load search data. | Hakutietojen lataaminen epäonnistui. | Impossible de charger les données de recherche. |
-| riders / teams / brands | Riders / Teams / Bike brands | Ajajat / Joukkueet / Pyörämerkit | Coureurs / Équipes / Marques de vélo |
-| brandCount(name, n) | `${name} · ${n} ${n === 1 ? 'team' : 'teams'}` | `${name} · ${n} ${n === 1 ? 'joukkue' : 'joukkuetta'}` | `${name} · ${n} ${n === 1 ? 'équipe' : 'équipes'}` |
+| key                     | en                                             | fi                                                     | fr                                                 |
+| ----------------------- | ---------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------- |
+| label                   | Rider, team or bike brand                      | Ajaja, joukkue tai pyörämerkki                         | Coureur, équipe ou marque de vélo                  |
+| placeholder             | Type a name                                    | Kirjoita nimi                                          | Saisissez un nom                                   |
+| button                  | Search                                         | Hae                                                    | Rechercher                                         |
+| ready                   | Type at least two characters.                  | Kirjoita vähintään kaksi merkkiä.                      | Saisissez au moins deux caractères.                |
+| loading                 | Loading search…                                | Ladataan hakua…                                        | Chargement de la recherche…                        |
+| noMatch                 | Nothing found. Try another name.               | Ei osumia. Kokeile toista nimeä.                       | Aucun résultat. Essayez un autre nom.              |
+| choose                  | Choose from the matches below.                 | Valitse alla olevista osumista.                        | Choisissez parmi les résultats ci-dessous.         |
+| loadError               | Could not load search data.                    | Hakutietojen lataaminen epäonnistui.                   | Impossible de charger les données de recherche.    |
+| riders / teams / brands | Riders / Teams / Bike brands                   | Ajajat / Joukkueet / Pyörämerkit                       | Coureurs / Équipes / Marques de vélo               |
+| brandCount(name, n)     | `${name} · ${n} ${n === 1 ? 'team' : 'teams'}` | `${name} · ${n} ${n === 1 ? 'joukkue' : 'joukkuetta'}` | `${name} · ${n} ${n === 1 ? 'équipe' : 'équipes'}` |
 
 - `test/page.ts` produces `openHtml(html: string, path: string, options?: { missing?: string[] }): JSDOM` and `openPage(file: string, search?: string, options?): JSDOM` (reads `file`, calls `openHtml(html, file + search)`). `openHtml` replaces `<script src="dist/search-box.js"></script>` with an inline `<script>` holding `dist/search-box.js` (throws `"dist/search-box.js is missing — run npm run build"` if absent), runs scripts, sets URL `https://example.test/<path>`, stubs `fetch` from disk (404 for missing files and any path in `missing`), and records every fetched path on `window.__fetched: string[]`. Also exports `waitFor(check)` (200 × 10 ms) and `typeInto(page, text)`.
 
@@ -110,19 +112,21 @@ git commit -m "Add shared search box for riders, teams and bike brands"
 ### Task 2: Search box on the landing page
 
 **Files:**
+
 - Modify: `index.html` (search section markup, `STRINGS`, `render()`, scripts)
 - Modify: `style/hub.css` (search box styles)
 - Test: `test/landing.test.ts`, `test/riders.test.ts:17-27`, `test/teams.test.ts:31-38`
 
 **Interfaces:**
+
 - Consumes: `mountSearchBox`, `SEARCH_STRINGS` box markup contract from Task 1.
 - `index.html`: replace `.search-links` with `<div class="search-box" id="siteSearch">` holding the Task 1 markup (form `role="search" autocomplete="off"`, input `id="searchQuery" type="search" enterkeyhint="search" spellcheck="false"`). Load `<script src="dist/search-box.js"></script>` before the inline script. Inline script: `const searchBox = mountSearchBox(document.getElementById('siteSearch'), { lang, lazy: true })`; `render()` calls `searchBox.setLang(lang)`. Remove `searchLink` / `teamLink` strings and their lines in `render()`.
 - New landing copy:
 
-| key | en | fi | fr |
-|---|---|---|---|
-| searchKicker | Search, 2026 season | Haku, kausi 2026 | Recherche, saison 2026 |
-| searchHeading | Find a rider, team or bike brand. | Etsi ajaja, joukkue tai pyörämerkki. | Trouvez un coureur, une équipe ou une marque de vélo. |
+| key               | en                                                             | fi                                                                   | fr                                                                                              |
+| ----------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| searchKicker      | Search, 2026 season                                            | Haku, kausi 2026                                                     | Recherche, saison 2026                                                                          |
+| searchHeading     | Find a rider, team or bike brand.                              | Etsi ajaja, joukkue tai pyörämerkki.                                 | Trouvez un coureur, une équipe ou une marque de vélo.                                           |
 | searchDescription | A rider’s stage placings, or a team’s races, bikes and riders. | Ajajan etappisijoitukset tai joukkueen kilpailut, kalusto ja ajajat. | Les classements d’étape d’un coureur, ou les courses, le matériel et les coureurs d’une équipe. |
 
 - CSS: move the box styles (`.search-controls`, input, button, `.suggestions`, `.suggestion`, `.search-status` from `riders.css`) into `style/hub.css`'s search section, plus `.suggestion-group` (small muted heading) and `a.suggestion { display: block }`. Keep the box in the `.search-inner` right column where the links were.
@@ -155,10 +159,12 @@ git commit -m "Landing page: one search box for riders, teams and bike brands"
 ### Task 3: Rider page uses the shared box
 
 **Files:**
+
 - Modify: `riders.html`, `riders.css`
 - Test: `test/riders.test.ts`
 
 **Interfaces:**
+
 - Consumes: `loadSearchIndex`, `mountSearchBox`, `normalize`, `teamKey`, `sameRider`, `SEARCH_RACES`, `SearchRider` from Task 1.
 - `riders.html`: wrap the form, `#suggestions` and `#searchStatus` in `<div id="siteSearch">`, give them the Task 1 classes, rename the input to `id="searchQuery"`. Delete the page's own `normalize`, `TEAM_ALIASES`, `teamKey`, `sameRider`, `matches`, `renderSuggestions`, submit and input handlers, and its riders-file loader. `const RACES = SEARCH_RACES`. Box strings `form`, `label`, `placeholder`, `button`, `ready`, `loading`, `noMatch`, `choose`, `loadError` leave `STRINGS` (the box owns them; `form` heading stays if still shown).
 - Mount with `onInput: () => { selected = null; requestId++; result.hidden = true; }`; language button calls `searchBox.setLang(lang)`.
@@ -191,10 +197,12 @@ git commit -m "Rider page: use the shared search box"
 ### Task 4: Team page uses the shared box
 
 **Files:**
+
 - Modify: `teams.html`, `teams.css`
 - Test: `test/teams.test.ts`
 
 **Interfaces:**
+
 - Consumes: as Task 3, plus `SearchTeam`.
 - Same changes as Task 3 on `teams.html`: `#siteSearch` wrapper, `#searchQuery`, delete own `normalize`, `TEAM_ALIASES`, `teamKey`, `sameRider`, `matches`, `renderSuggestions`, handlers and loader; `const RACES = SEARCH_RACES`; `onInput` hides `#teamResult` and clears `selected`.
 - On `loadSearchIndex()`: `teams = index.teams`, `equipment = index.equipment`; exact `?q=` (`team.key === teamKey(q)`) → existing `select(team)`; otherwise `searchBox.show(q)`.
@@ -226,10 +234,12 @@ git commit -m "Team page: use the shared search box"
 ### Task 5: Bike brand view on the team page
 
 **Files:**
+
 - Modify: `teams.html`, `teams.css`
 - Test: `test/teams.test.ts`
 
 **Interfaces:**
+
 - Consumes: `SearchBrand`, `normalize` from Task 1; the Task 4 page.
 - DOM: `<section id="brandResult" class="rider-result" aria-labelledby="brandName" hidden>` after `#teamResult`, holding `p.result-label#brandKicker`, `h2#brandName`, `span#brandMeta` (`brandCount` text), `ul#brandTeams.brand-list`. One `li.brand-team` per `brand.items` entry, in file order: team name as `a` with `href="teams.html?q=" + encodeURIComponent(name)` (a plain `span` if no `teams` entry has the same `teamKey`), squad label `t('men')` / `t('women')`, models joined with `', '`.
 - New `STRINGS` key `brandResult`: en `Bike brand, 2026 season`, fi `Pyörämerkki, kausi 2026`, fr `Marque de vélo, saison 2026`. `brandMeta` uses the module's `SEARCH_STRINGS[lang].brandCount`.

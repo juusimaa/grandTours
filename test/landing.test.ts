@@ -77,7 +77,11 @@ describe('landing page search box', () => {
     expect(raceIndex).toBeGreaterThanOrEqual(0);
     expect(searchIndex).toBeGreaterThan(raceIndex);
     expect((document.getElementById('searchQuery') as HTMLInputElement).disabled).toBe(false);
-    expect(document.querySelector('.search-section a[href="riders.html"], .search-section a[href="teams.html"]')).toBeNull();
+    expect(
+      document.querySelector(
+        '.search-section a[href="riders.html"], .search-section a[href="teams.html"]',
+      ),
+    ).toBeNull();
     expect((page.window as any).__fetched).toEqual([]);
     page.window.close();
   });
@@ -88,7 +92,9 @@ describe('landing page search box', () => {
     (document.getElementById('searchQuery') as HTMLInputElement).focus();
     typeInto(page, 'canyon');
     await waitFor(() => !!document.querySelector('[data-kind=brand]'));
-    expect(document.getElementById('searchHeading')?.textContent).toBe('Find a rider, team or bike brand.');
+    expect(document.getElementById('searchHeading')?.textContent).toBe(
+      'Find a rider, team or bike brand.',
+    );
     page.window.close();
   });
 });

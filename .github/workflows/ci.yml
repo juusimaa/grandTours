@@ -36,7 +36,7 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
-      # Compiles src/race-page.ts -> dist/race-page.js; fails the job on any
+      # Compiles src/race-page.ts and src/search-box.ts -> dist/; fails the job on any
       # type error.
       - name: Build TypeScript
         run: npm run build

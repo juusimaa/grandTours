@@ -39,8 +39,8 @@
           <input id="searchQuery" type="search" enterkeyhint="search" spellcheck="false" disabled>
           <button type="submit" disabled></button>
         </div>
-        <p class="search-status" role="status" aria-live="polite"></p>
         <ul class="suggestions" hidden></ul>
+        <p class="search-status" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -324,7 +324,7 @@ function renderBrand() {
   brandResult.hidden = false;
   document.getElementById('brandKicker').textContent = t('brandResult');
   document.getElementById('brandName').textContent = brand.name;
-  document.getElementById('brandMeta').textContent = SEARCH_STRINGS[lang].brandCount(brand.name, brand.items.length);
+  document.getElementById('brandMeta').textContent = SEARCH_STRINGS[lang].teamCount(brand.items.length);
   const list = document.getElementById('brandTeams');
   list.replaceChildren();
   brand.items.forEach(item => {

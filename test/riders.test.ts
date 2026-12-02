@@ -19,7 +19,8 @@ describe('rider search pages', () => {
     return page;
   };
   const first = (document: Document, row: number) =>
-    giro(document)?.querySelector(`.stage-table tbody tr:nth-child(${row}) td:nth-child(2)`)?.textContent;
+    giro(document)?.querySelector(`.stage-table tbody tr:nth-child(${row}) td:nth-child(2)`)
+      ?.textContent;
 
   it('shows Giro placings for a winner and another rider, while leaving missing results unplaced', async () => {
     let page = await open('Paul MAGNIER');

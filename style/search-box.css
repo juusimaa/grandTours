@@ -1,4 +1,16 @@
 /* The shared search box (riders, teams, bike brands): used by the hub, riders.html and teams.html. */
+.search-box label {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.suggestion-count {
+  margin-left: var(--space-xs);
+  font-weight: 400;
+  color: var(--color-muted);
+}
 .search-controls {
   display: flex;
   height: 52px;

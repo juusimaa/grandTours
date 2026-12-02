@@ -7,7 +7,10 @@ export function openHtml(html: string, path: string, options: { missing?: string
   const modulePath = resolve(process.cwd(), 'dist/search-box.js');
   if (!existsSync(modulePath)) throw new Error('dist/search-box.js is missing — run npm run build');
   const code = readFileSync(modulePath, 'utf8');
-  const inlined = html.replace('<script src="dist/search-box.js"></script>', () => `<script>${code}</script>`);
+  const inlined = html.replace(
+    '<script src="dist/search-box.js"></script>',
+    () => `<script>${code}</script>`,
+  );
   return new JSDOM(inlined, {
     url: `https://example.test/${path}`,
     runScripts: 'dangerously',
@@ -34,7 +37,7 @@ export function openPage(file: string, search = '', options: { missing?: string[
 export async function waitFor(check: () => boolean): Promise<void> {
   for (let i = 0; i < 200; i++) {
     if (check()) return;
-    await new Promise(r => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 10));
   }
   throw new Error('waitFor timed out');
 }

@@ -31,7 +31,7 @@
     <p class="intro" id="intro"></p>
   </section>
 
-  <section class="search-workspace" aria-label="Search">
+  <section class="search-workspace" id="searchWorkspace">
     <div class="search-box" id="siteSearch">
       <form role="search" autocomplete="off">
         <label for="searchQuery"></label>
@@ -39,8 +39,8 @@
           <input id="searchQuery" type="search" enterkeyhint="search" spellcheck="false" disabled>
           <button type="submit" disabled></button>
         </div>
-        <p class="search-status" role="status" aria-live="polite"></p>
         <ul class="suggestions" hidden></ul>
+        <p class="search-status" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -69,6 +69,7 @@ const LANG_KEY = 'tdf2026-lang';
 const RACES = SEARCH_RACES;
 const STRINGS = {
   fi: {
+    search: 'Haku',
     back: 'Kilpailut', kicker: 'Ajajahaku, kausi 2026', title: 'Etsi ajaja.',
     intro: 'Hae ajajaa kaikista neljästä kilpailusta ja katso saatavilla olevat etappisijoitukset.',
     stageError: 'Etappitulosten lataaminen epäonnistui.',
@@ -79,6 +80,7 @@ const STRINGS = {
     footer: 'Reitit, profiilit ja tulokset',
   },
   en: {
+    search: 'Search',
     back: 'Races', kicker: 'Rider search, 2026 season', title: 'Find a rider.',
     intro: 'Search across all four races and explore the stage placings available for each rider.',
     stageError: 'Could not load stage results.',
@@ -89,6 +91,7 @@ const STRINGS = {
     footer: 'Routes, profiles and results',
   },
   fr: {
+    search: 'Recherche',
     back: 'Courses', kicker: 'Recherche de coureurs, saison 2026', title: 'Trouvez un coureur.',
     intro: 'Recherchez dans les quatre courses et explorez les classements d’étape disponibles.',
     stageError: 'Impossible de charger les étapes.',
@@ -133,6 +136,7 @@ function el(tag, className, value) {
 
 function renderLanguage() {
   document.documentElement.lang = lang;
+  document.getElementById('searchWorkspace').setAttribute('aria-label', t('search'));
   document.getElementById('backLink').textContent = t('back');
   document.getElementById('kicker').textContent = t('kicker');
   document.getElementById('pageTitle').textContent = t('title');

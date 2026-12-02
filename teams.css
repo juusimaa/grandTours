@@ -29,7 +29,8 @@
 }
 
 /* ---------- the season ledger: one column per race ---------- */
-.ledger-wrap {
+.ledger-wrap,
+.brand-list {
   width: 100%;
   max-width: 960px;
   margin-inline: auto;
@@ -176,7 +177,8 @@
 }
 
 @media (max-width: 600px) {
-  .ledger-wrap {
+  .ledger-wrap,
+  .brand-list {
     padding-inline: var(--space-md);
   }
   .ledger {
@@ -192,8 +194,6 @@
 }
 
 .brand-list {
-  margin: 0;
-  padding: 0;
   list-style: none;
 }
 .brand-team {

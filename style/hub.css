@@ -4,7 +4,7 @@
  * signature: the race index, four names set big with their flags · states: upcoming race (listed, not linked)
  * axes: light/grotesk-sans/warm · posture: Settled · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V3 · weakest: V, the hub keeps the race pages' system on purpose so the site reads as one; it differs in shape, an index set large instead of a desk */
-/* Hallmark · dismissed 77 · a hub of four races and one search link; more sections would be filler the site does not have */
+/* Hallmark · dismissed 77 · a hub of four races and the search box; more sections would be filler the site does not have */
 /* Hallmark · dismissed 23 · the season set large in the brand red is the hub's existing footer mark, kept from the Modernist design */
 /* Hallmark · dismissed 41 · accent-ink is only ever set on accent-strong (7:1), never on the bright accent */
 @import url('./tokens.css');
@@ -264,17 +264,10 @@ a.race:focus-visible {
   font-weight: 600;
   color: var(--color-accent-strong);
 }
-.search-section p:not(.search-label) {
+.search-section p:not(.search-label, .search-status) {
   max-width: 46ch;
   margin-top: var(--space-xs);
   color: var(--color-ink-2);
-}
-.search-box label {
-  display: block;
-  margin-bottom: var(--space-xs);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-muted);
 }
 
 /* ---------- footer ---------- */

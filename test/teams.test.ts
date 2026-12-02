@@ -96,9 +96,15 @@ describe('team search page', () => {
     const page = open('teams.html', '?brand=Nosuchbike');
     try {
       const { document } = page.window;
-      await waitFor(() => document.querySelector('.search-status')?.textContent === 'Nothing found. Try another name.');
+      await waitFor(
+        () =>
+          document.querySelector('.search-status')?.textContent ===
+          'Nothing found. Try another name.',
+      );
       expect((document.getElementById('brandResult') as HTMLElement).hidden).toBe(true);
-      expect(document.querySelector('.search-status')?.textContent).toBe('Nothing found. Try another name.');
+      expect(document.querySelector('.search-status')?.textContent).toBe(
+        'Nothing found. Try another name.',
+      );
     } finally {
       page.window.close();
     }

@@ -143,13 +143,6 @@ a {
   font-size: var(--text-xl);
   font-weight: 800;
 }
-.search-workspace label {
-  display: block;
-  margin-bottom: var(--space-xs);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-muted);
-}
 .rider-result[hidden] {
   display: none;
 }
