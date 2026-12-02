@@ -160,6 +160,14 @@ def parse_gc_by_bib(html: str):
     return out
 
 
+def safe_team_url(base, href):
+    """Absolute http(s) team URL, or "" for anything else (javascript:, data:, //host, ...)."""
+    href = (href or "").strip()
+    if href.startswith("/") and not href.startswith("//"):
+        return base + href
+    return href if re.match(r"https?://", href, re.I) else ""
+
+
 def titlecase(word: str) -> str:
     """'JEAN-BAPTISTE' -> 'Jean-Baptiste', 'O’BRIEN' -> 'O’Brien'."""
     return re.sub(r"[^\W\d_]+", lambda m: m.group(0).capitalize(), word.lower())
@@ -264,7 +272,7 @@ def fetch_letour(base: str, out: Path) -> int:
         teams.append({
             "name": team["name"],
             "code": team["code"],
-            "url": base + team["url"] if team["url"].startswith("/") else team["url"],
+            "url": safe_team_url(base, team["url"]),
             "gcPos": entry.get("pos"),
             "gcVal": entry.get("val", ""),
             "gcGap": entry.get("gap", ""),

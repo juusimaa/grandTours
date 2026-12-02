@@ -110,13 +110,19 @@ jobs:
           git switch -c "$BRANCH"
           git commit -m "Results, riders & weather updated $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push --force origin "$BRANCH"
-          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')" ]; then
-            gh pr create --base main --head "$BRANCH" \
+          # Bind to the PR by number and only to a same-repo PR: a fork PR with
+          # the same branch name must never be picked (or block ours).
+          PR=$(gh pr list --head "$BRANCH" --state open --json number,isCrossRepository \
+            -q '[.[] | select(.isCrossRepository | not)][0].number // empty')
+          if [ -z "$PR" ]; then
+            PR_URL=$(gh pr create --base main --head "$BRANCH" \
               --title "Data update (results, riders & weather)" \
-              --body "Automated data update from the scheduled workflow. Auto-merges once \`test\` passes."
+              --body "Automated data update from the scheduled workflow. Auto-merges once \`test\` passes.")
+            PR="${PR_URL##*/}"
           fi
+          case "$PR" in ''|*[!0-9]*) echo "::error::Could not determine the data PR number"; exit 1 ;; esac
           gh workflow run ci.yml --ref "$BRANCH"
-          gh pr merge "$BRANCH" --auto --squash --delete-branch
+          gh pr merge "$PR" --auto --squash --delete-branch
 
       # Read each tour's afterStage from the exact files about to be uploaded,
       # so the deploy job can verify the live site matches. Emits space-

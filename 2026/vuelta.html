@@ -921,8 +921,9 @@ function renderRiders(){
   const statusHTML = `<div class="teamsstatus">${t('teamsStatus')(RIDERS.riderCount, RIDERS.teamCount, RIDERS.finishers, out)}</div>`;
 
   const cardsHTML = RIDERS.teams.map((team,i)=>{
-    const nameHTML = team.url
-      ? `<a class="team-link" href="${esc(team.url)}" target="_blank" rel="noopener">${esc(team.name)}</a>`
+    const teamUrl = safeUrl(team.url);
+    const nameHTML = teamUrl
+      ? `<a class="team-link" href="${esc(teamUrl)}" target="_blank" rel="noopener">${esc(team.name)}</a>`
       : `<span class="team-link">${esc(team.name)}</span>`;
     const sub = team.gcPos
       ? t('teamClsLine')(team.gcPos, team.gcGap || team.gcVal)

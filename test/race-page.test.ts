@@ -38,6 +38,27 @@ describe('esc', () => {
   it('coerces non-string values', () => {
     expect(g.esc(42)).toBe('42');
   });
+  it('escapes single quotes', () => {
+    expect(g.esc("a'b")).toBe('a&#39;b');
+  });
+});
+
+describe('safeUrl', () => {
+  it('keeps http(s) URLs', () => {
+    expect(g.safeUrl('https://x.com/t')).toBe('https://x.com/t');
+    expect(g.safeUrl('HTTP://x.com')).toBe('HTTP://x.com');
+  });
+  it.each([
+    'javascript:alert(1)',
+    ' JavaScript:alert(1)',
+    'data:text/html,x',
+    '//evil.com',
+    '',
+    null,
+    42,
+  ])('rejects %s', (u) => {
+    expect(g.safeUrl(u)).toBe('');
+  });
 });
 
 describe('timeToHours', () => {

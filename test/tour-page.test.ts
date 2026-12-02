@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInThisContext } from 'node:vm';
+import { JSDOM } from 'jsdom';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const FUNCTIONS = [
@@ -45,13 +46,44 @@ describe('tour-page', () => {
     g.lang = 'en';
     g.STRINGS = { en: { teamClsLine: () => '', teamClsNone: '', teamsStatus: () => '' } };
     g.RIDERS = {
-      teams: [{ name: 'A"B', url: 'x" onclick="y', riders: [] }],
+      teams: [{ name: 'A"B', url: 'https://x.test/" onclick="y', riders: [] }],
       riderCount: 0,
       finishers: 0,
       teamCount: 1,
     };
     g.renderRiders();
-    expect(grid.innerHTML).toContain('href="x&quot; onclick=&quot;y"');
+    expect(grid.innerHTML).toContain('href="https://x.test/&quot; onclick=&quot;y"');
     expect(grid.innerHTML).toContain('A&quot;B');
+  });
+
+  it('renders malicious scraped data as inert text', () => {
+    const grid = { innerHTML: '' };
+    g.document = { getElementById: () => grid };
+    g.lang = 'en';
+    g.STRINGS = {
+      en: { teamClsLine: (p: any, v: any) => `${p} ${v}`, teamClsNone: '', teamsStatus: () => '' },
+    };
+    g.RIDERS = {
+      teams: [
+        { name: 'T', url: 'javascript:alert(1)', gcPos: 1, gcVal: '<b id=pwn2>x</b>', riders: [] },
+      ],
+      riderCount: 0,
+      finishers: 0,
+      teamCount: 1,
+    };
+    g.renderRiders();
+    const row = g.resultRowHTML({
+      pos: 1,
+      rider: '<img src=x id=pwn>',
+      team: 'T',
+      nat: 'FR',
+      val: '1h',
+    });
+    const doc = new JSDOM(`<table>${row}</table>${grid.innerHTML}`).window.document;
+    expect(doc.getElementById('pwn')).toBeNull();
+    expect(doc.getElementById('pwn2')).toBeNull();
+    expect(doc.querySelector('.rname')!.textContent).toBe('<img src=x id=pwn>');
+    expect(doc.querySelector('.team-clsline')!.textContent).toContain('<b id=pwn2>x</b>');
+    expect(doc.querySelectorAll('a.team-link')).toHaveLength(0);
   });
 });

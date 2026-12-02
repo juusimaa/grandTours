@@ -721,8 +721,9 @@ function renderResults(){
    DNF, so the sub line always reads "Abandoned (DNF)" for a rider who left —
    folded under the name rather than a separate badge, matching tdf2026.html. */
 function teamCard(team, i, n){
-  const nameHTML = team.url
-    ? `<a class="team-link" href="${esc(team.url)}" target="_blank" rel="noopener">${esc(team.name)}</a>`
+  const teamUrl = safeUrl(team.url);
+  const nameHTML = teamUrl
+    ? `<a class="team-link" href="${esc(teamUrl)}" target="_blank" rel="noopener">${esc(team.name)}</a>`
     : `<span class="team-link">${esc(team.name)}</span>`;
   const subParts = [
     team.gcPos ? t('teamClsLine')(team.gcPos, team.gcGap||team.gcVal) : t('teamClsNone'),

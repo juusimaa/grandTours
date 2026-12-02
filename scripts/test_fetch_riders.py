@@ -45,6 +45,14 @@ def test_withdrawal_failure_keeps_file():
     assert run("<html></html>", RuntimeError("boom")) == "KNOWN"
 
 
+def test_safe_team_url():
+    base = "https://www.letour.fr"
+    assert fetch_riders.safe_team_url(base, "/en/team/abc/x") == base + "/en/team/abc/x"
+    assert fetch_riders.safe_team_url(base, "https://x.com/t") == "https://x.com/t"
+    for bad in ("javascript:alert(1)", " JavaScript:alert(1)", "data:text/html,x", "//evil.com/x", ""):
+        assert fetch_riders.safe_team_url(base, bad) == "", bad
+
+
 def test_race_not_started_writes_start_list():
     text = run("<html></html>", "<html></html>")
     assert text != "KNOWN"
