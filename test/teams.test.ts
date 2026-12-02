@@ -4,6 +4,23 @@ import { openPage as open, typeInto, waitFor } from './page';
 const openPage = (query: string) => open('teams.html', '?q=' + encodeURIComponent(query));
 
 describe('team search page', () => {
+  it('shares one generic title with the rider page, whatever result is shown', () => {
+    const pages = [
+      open('teams.html', '?q=Lidl-Trek'),
+      open('riders.html', '?q=Jonas%20VINGEGAARD'),
+    ];
+    try {
+      for (const page of pages) {
+        expect(page.window.document.title).toBe('Search: Grand Tours 2026');
+        expect(page.window.document.getElementById('pageTitle')?.textContent).toBe(
+          'Find a rider, team or bike brand.',
+        );
+      }
+    } finally {
+      pages.forEach((page) => page.window.close());
+    }
+  });
+
   it('merges name variants and shows team classification, stage wins and riders per race', async () => {
     const page = openPage('Lidl-Trek');
     try {

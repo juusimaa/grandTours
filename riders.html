@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f3f2f2">
-<title>Rider search: Grand Tours 2026</title>
-<meta name="description" content="Find riders across the 2026 Grand Tours and browse their available stage placings.">
+<title>Search: Grand Tours 2026</title>
+<meta name="description" content="Find a rider, team or bike brand across the 2026 Grand Tours: stage placings, team races, bikes and riders.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E2A22'/%3E%3Cpath d='M4 23 L11 12 L16 17 L22 7 L28 23 Z' fill='%23C99A2E'/%3E%3Ccircle cx='22' cy='7' r='2.6' fill='%23B23B32'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,8 +70,8 @@ const RACES = SEARCH_RACES;
 const STRINGS = {
   fi: {
     search: 'Haku',
-    back: 'Kilpailut', kicker: 'Ajajahaku, kausi 2026', title: 'Etsi ajaja.',
-    intro: 'Hae ajajaa kaikista neljästä kilpailusta ja katso saatavilla olevat etappisijoitukset.',
+    back: 'Kilpailut', kicker: 'Haku, kausi 2026', title: 'Etsi ajaja, joukkue tai pyörämerkki.',
+    intro: 'Ajajan etappisijoitukset tai joukkueen kilpailut, kalusto ja ajajat.',
     stageError: 'Etappitulosten lataaminen epäonnistui.',
     result: 'Ajajan tulokset', races: n => `${n} kilpailua`,
     gc: 'Kokonaiskilpailu', stage: 'Etappi', position: 'Sija', time: 'Aika / ero',
@@ -81,8 +81,8 @@ const STRINGS = {
   },
   en: {
     search: 'Search',
-    back: 'Races', kicker: 'Rider search, 2026 season', title: 'Find a rider.',
-    intro: 'Search across all four races and explore the stage placings available for each rider.',
+    back: 'Races', kicker: 'Search, 2026 season', title: 'Find a rider, team or bike brand.',
+    intro: 'A rider’s stage placings, or a team’s races, bikes and riders.',
     stageError: 'Could not load stage results.',
     result: 'Rider results', races: n => `${n} ${n === 1 ? 'race' : 'races'}`,
     gc: 'General classification', stage: 'Stage', position: 'Position', time: 'Time / gap',
@@ -92,8 +92,8 @@ const STRINGS = {
   },
   fr: {
     search: 'Recherche',
-    back: 'Courses', kicker: 'Recherche de coureurs, saison 2026', title: 'Trouvez un coureur.',
-    intro: 'Recherchez dans les quatre courses et explorez les classements d’étape disponibles.',
+    back: 'Courses', kicker: 'Recherche, saison 2026', title: 'Trouvez un coureur, une équipe ou une marque de vélo.',
+    intro: 'Les classements d’étape d’un coureur, ou les courses, le matériel et les coureurs d’une équipe.',
     stageError: 'Impossible de charger les étapes.',
     result: 'Résultats du coureur', races: n => `${n} ${n === 1 ? 'course' : 'courses'}`,
     gc: 'Classement général', stage: 'Étape', position: 'Place', time: 'Temps / écart',
