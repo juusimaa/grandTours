@@ -62,6 +62,8 @@
   --color-flag-red: #ef4135;
   --color-flag-it-green: #008c45;
   --color-flag-it-red: #ce2b37;
+  --color-flag-es-red: #aa151b;
+  --color-flag-es-yellow: #f1bf00;
   --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
