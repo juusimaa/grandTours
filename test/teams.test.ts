@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { openPage as open, waitFor } from './page';
+import { openPage as open, typeInto, waitFor } from './page';
 
 const openPage = (query: string) => open('teams.html', '?q=' + encodeURIComponent(query));
 
@@ -69,6 +69,50 @@ describe('team search page', () => {
       await waitFor(() => !!document.querySelector('a[data-kind=team]'));
       expect(document.querySelector('a[data-kind=brand]')).not.toBeNull();
       expect((document.getElementById('teamResult') as HTMLElement).hidden).toBe(true);
+    } finally {
+      page.window.close();
+    }
+  });
+
+  it('lists every team on a bike brand', async () => {
+    const page = open('teams.html', '?brand=Canyon');
+    try {
+      const { document } = page.window;
+      await waitFor(() => document.querySelectorAll('.brand-team').length > 0);
+      expect(document.getElementById('brandName')?.textContent).toBe('Canyon');
+      const rows = [...document.querySelectorAll('.brand-team')];
+      expect(rows.length).toBe(5);
+      const movistar = rows.filter((r) => /movistar/i.test(r.textContent || ''));
+      expect(movistar.length).toBe(2);
+      expect(movistar.some((r) => r.textContent?.includes('Women’s team'))).toBe(true);
+      expect(rows[0].querySelector('a')?.getAttribute('href')).toMatch(/^teams\.html\?q=/);
+      expect((document.getElementById('teamResult') as HTMLElement).hidden).toBe(true);
+    } finally {
+      page.window.close();
+    }
+  });
+
+  it('an unknown brand shows suggestions like an unknown team', async () => {
+    const page = open('teams.html', '?brand=Nosuchbike');
+    try {
+      const { document } = page.window;
+      await waitFor(() => document.querySelector('.search-status')?.textContent === 'Nothing found. Try another name.');
+      expect((document.getElementById('brandResult') as HTMLElement).hidden).toBe(true);
+      expect(document.querySelector('.search-status')?.textContent).toBe('Nothing found. Try another name.');
+    } finally {
+      page.window.close();
+    }
+  });
+
+  it('brand view follows the language switch and hides when typing', async () => {
+    const page = open('teams.html', '?brand=Canyon');
+    try {
+      const { document } = page.window;
+      await waitFor(() => document.querySelectorAll('.brand-team').length > 0);
+      (document.querySelector('[data-lang="fi"]') as HTMLElement).click();
+      expect(document.getElementById('brandKicker')?.textContent).toBe('Pyörämerkki, kausi 2026');
+      typeInto(page, 'tre');
+      expect((document.getElementById('brandResult') as HTMLElement).hidden).toBe(true);
     } finally {
       page.window.close();
     }

@@ -63,6 +63,17 @@
     </section>
     <div id="rosters"></div>
   </section>
+
+  <section id="brandResult" class="rider-result" aria-labelledby="brandName" hidden>
+    <div class="rider-title">
+      <div>
+        <p class="result-label" id="brandKicker"></p>
+        <h2 id="brandName"></h2>
+      </div>
+      <span id="brandMeta"></span>
+    </div>
+    <ul id="brandTeams" class="brand-list"></ul>
+  </section>
 </main>
 
 <footer class="search-footer">
@@ -81,7 +92,7 @@ const STRINGS = {
     back: 'Kilpailut', kicker: 'Joukkuehaku, kausi 2026', title: 'Etsi joukkue.',
     intro: 'Katso joukkueen kilpailut, joukkuekilpailun sijoitukset, kalusto ja ajajat.',
     search: 'Haku',
-    result: 'Joukkue, kausi 2026', races: n => `${n} kilpailua`, riders: n => `${n} ajajaa`,
+    result: 'Joukkue, kausi 2026', brandResult: 'Pyörämerkki, kausi 2026', races: n => `${n} kilpailua`, riders: n => `${n} ajajaa`,
     ledger: 'Joukkuekilpailu', teamPos: 'Sija', stageWins: n => n === 1 ? '1 etappivoitto' : `${n} etappivoittoa`,
     winsLoading: 'Etappivoittoja ladataan…', winsError: 'Etappivoitot eivät saatavilla',
     equipment: 'Kalusto', noEquipment: 'Joukkueen kalustotietoja ei vielä ole aineistossa.',
@@ -95,7 +106,7 @@ const STRINGS = {
     back: 'Races', kicker: 'Team search, 2026 season', title: 'Find a team.',
     intro: 'See a team’s races, team classification, bikes and equipment, and riders.',
     search: 'Search',
-    result: 'Team, 2026 season', races: n => `${n} ${n === 1 ? 'race' : 'races'}`, riders: n => `${n} ${n === 1 ? 'rider' : 'riders'}`,
+    result: 'Team, 2026 season', brandResult: 'Bike brand, 2026 season', races: n => `${n} ${n === 1 ? 'race' : 'races'}`, riders: n => `${n} ${n === 1 ? 'rider' : 'riders'}`,
     ledger: 'Team classification', teamPos: 'Place', stageWins: n => `${n} stage ${n === 1 ? 'win' : 'wins'}`,
     winsLoading: 'Loading stage wins…', winsError: 'Stage wins unavailable',
     equipment: 'Equipment', noEquipment: 'Equipment for this team is not in the data yet.',
@@ -109,7 +120,7 @@ const STRINGS = {
     back: 'Courses', kicker: 'Recherche d’équipes, saison 2026', title: 'Trouvez une équipe.',
     intro: 'Les courses d’une équipe, son classement par équipes, son matériel et ses coureurs.',
     search: 'Recherche',
-    result: 'Équipe, saison 2026', races: n => `${n} ${n === 1 ? 'course' : 'courses'}`, riders: n => `${n} ${n === 1 ? 'coureur' : 'coureurs'}`,
+    result: 'Équipe, saison 2026', brandResult: 'Marque de vélo, saison 2026', races: n => `${n} ${n === 1 ? 'course' : 'courses'}`, riders: n => `${n} ${n === 1 ? 'coureur' : 'coureurs'}`,
     ledger: 'Classement par équipes', teamPos: 'Place', stageWins: n => `${n} ${n === 1 ? 'victoire' : 'victoires'} d’étape`,
     winsLoading: 'Chargement des victoires…', winsError: 'Victoires d’étape indisponibles',
     equipment: 'Matériel', noEquipment: 'Le matériel de cette équipe ne figure pas encore dans les données.',
@@ -134,15 +145,17 @@ function detectLang() {
 let lang = detectLang();
 const searchBox = mountSearchBox(document.getElementById('siteSearch'), {
   lang,
-  onInput: () => { selected = null; requestId++; result.hidden = true; },
+  onInput: () => { selected = null; selectedBrand = null; requestId++; result.hidden = true; brandResult.hidden = true; },
 });
 let teams = [];
 let equipment = [];
 let selected = null;
+let selectedBrand = null;
 let requestId = 0;
 const resultsCache = new Map();
 const input = document.getElementById('searchQuery');
 const result = document.getElementById('teamResult');
+const brandResult = document.getElementById('brandResult');
 
 function t(key) { return STRINGS[lang][key]; }
 function el(tag, className, value) {
@@ -166,6 +179,7 @@ function renderLanguage() {
     button.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
   if (selected) renderSelected();
+  if (selectedBrand) renderBrand();
 }
 
 function raceResults(race) {
@@ -305,6 +319,34 @@ function select(team) {
   renderSelected();
 }
 
+function renderBrand() {
+  const brand = selectedBrand;
+  brandResult.hidden = false;
+  document.getElementById('brandKicker').textContent = t('brandResult');
+  document.getElementById('brandName').textContent = brand.name;
+  document.getElementById('brandMeta').textContent = SEARCH_STRINGS[lang].brandCount(brand.name, brand.items.length);
+  const list = document.getElementById('brandTeams');
+  list.replaceChildren();
+  brand.items.forEach(item => {
+    const row = el('li', 'brand-team');
+    const known = teams.some(team => team.key === teamKey(item.name));
+    const name = el(known ? 'a' : 'span', 'ledger-name', item.name);
+    if (known) name.href = 'teams.html?q=' + encodeURIComponent(item.name);
+    row.append(name, el('p', 'brand-squad', item.women ? t('women') : t('men')), el('p', 'brand-models', (item.models || []).join(', ')));
+    list.append(row);
+  });
+}
+
+function selectBrand(brand) {
+  selectedBrand = brand;
+  selected = null;
+  requestId++;
+  result.hidden = true;
+  input.value = brand.name;
+  searchBox.close();
+  renderBrand();
+}
+
 document.querySelectorAll('#langSel .langbtn').forEach(button => {
   button.addEventListener('click', () => {
     lang = button.dataset.lang;
@@ -318,7 +360,15 @@ renderLanguage();
 loadSearchIndex().then(index => {
   teams = index.teams;
   equipment = index.equipment;
-  const query = new URLSearchParams(window.location.search).get('q');
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get('q');
+  const brandQuery = params.get('brand');
+  if (!query && brandQuery) {
+    const brand = index.brands.find(b => b.key === normalize(brandQuery));
+    if (brand) selectBrand(brand);
+    else searchBox.show(brandQuery);
+    return;
+  }
   if (!query) return;
   const exact = teams.find(team => team.key === teamKey(query));
   if (exact) select(exact);
