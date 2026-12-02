@@ -28,15 +28,6 @@ function openPage(query: string) {
 }
 
 describe('team search page', () => {
-  it('links to the team search from the landing page', () => {
-    const landing = new JSDOM(readFileSync(resolve(root, 'index.html'), 'utf8'));
-    const hrefs = [...landing.window.document.querySelectorAll('.search-section a')].map((a) =>
-      a.getAttribute('href'),
-    );
-    expect(hrefs).toContain('teams.html');
-    landing.window.close();
-  });
-
   it('merges name variants and shows team classification, stage wins and riders per race', async () => {
     const page = openPage('Lidl-Trek');
     try {

@@ -14,18 +14,6 @@ async function waitFor(check: () => boolean): Promise<void> {
 }
 
 describe('rider search pages', () => {
-  it('places the search entry below race selection and links to its own page', () => {
-    const landing = new JSDOM(readFileSync(resolve(root, 'index.html'), 'utf8'));
-    const main = landing.window.document.querySelector('main');
-    const sections = [...(main?.children || [])];
-    const raceIndex = sections.findIndex((node) => node.classList.contains('race-list'));
-    const searchIndex = sections.findIndex((node) => node.classList.contains('search-section'));
-    expect(raceIndex).toBeGreaterThanOrEqual(0);
-    expect(searchIndex).toBeGreaterThan(raceIndex);
-    expect(main?.querySelector('.search-section a')?.getAttribute('href')).toBe('riders.html');
-    landing.window.close();
-  });
-
   it('shows Giro placings for a winner and another rider, while leaving missing results unplaced', async () => {
     const page = new JSDOM(readFileSync(resolve(root, 'riders.html'), 'utf8'), {
       url: 'https://example.test/riders.html',

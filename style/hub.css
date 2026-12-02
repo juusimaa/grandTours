@@ -9,6 +9,7 @@
 /* Hallmark · dismissed 41 · accent-ink is only ever set on accent-strong (7:1), never on the bright accent */
 @import url('./tokens.css');
 @import url('./base.css');
+@import url('./search-box.css');
 
 body {
   min-height: 100vh;
@@ -268,34 +269,12 @@ a.race:focus-visible {
   margin-top: var(--space-xs);
   color: var(--color-ink-2);
 }
-.search-links {
-  display: grid;
-  gap: var(--space-xs);
-}
-.search-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  min-height: 56px;
-  padding: var(--space-sm) var(--space-md);
-  border: 2px solid var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-paper);
+.search-box label {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
-  transition: background-color var(--dur-micro) var(--ease-out);
-}
-.search-link:hover {
-  background: var(--color-accent-strong);
-  border-color: var(--color-accent-strong);
-  color: var(--color-accent-ink);
-}
-.search-link:active {
-  background: var(--color-ink-2);
-}
-.search-link:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  color: var(--color-muted);
 }
 
 /* ---------- footer ---------- */
