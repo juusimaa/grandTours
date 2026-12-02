@@ -1,0 +1,192 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: brand (Modernist, kept) · build: new screen in the rider search's system
+ * paper: #f3f2f2 · accent: #ec3013 · display: Archivo · body: Archivo
+ * nav: top bar, back link, wordmark and language switch (shared) · signature: the season ledger, one column per race with the team-classification place set large · states: loading, empty (no match, no equipment), error, full
+ * axes: light/grotesk-sans/warm · posture: tool under a short title · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: H, the title block is the rider search's own so the two tools read as a pair; the result leads with the ledger instead */
+/* Hallmark · dismissed 41 · accent-ink is only ever set on accent-strong (7:1), never on the bright accent */
+/* Hallmark · dismissed 23 · the season set large in the brand red is the site's existing footer mark, shared with the hub */
+@import url('./riders.css');
+
+.rider-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-micro) var(--ease-out);
+}
+.rider-link:hover {
+  color: var(--color-accent-strong);
+  text-decoration-color: currentColor;
+}
+.rider-link:active {
+  color: var(--color-ink);
+}
+.rider-link:focus-visible,
+.ledger-name:focus-visible,
+.kit-source:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- the season ledger: one column per race ---------- */
+.ledger-wrap {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: 0 var(--space-lg) var(--space-lg);
+}
+.block-heading {
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.ledger {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--color-rule-strong);
+}
+.ledger-race {
+  min-width: 0;
+  padding: var(--space-md) var(--space-md) var(--space-lg) 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.ledger-race + .ledger-race {
+  padding-left: var(--space-md);
+  border-left: 1px solid var(--color-rule);
+}
+.ledger-name {
+  font-weight: 800;
+  overflow-wrap: break-word;
+}
+.ledger-name:hover {
+  color: var(--color-accent-strong);
+}
+.ledger-name:active {
+  color: var(--color-ink-2);
+}
+.ledger-place {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+  font-variant-numeric: tabular-nums;
+}
+.ledger-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ledger-place strong {
+  font-size: clamp(3rem, 7vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.ledger-of {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.ledger-time,
+.ledger-wins {
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+.ledger-wins {
+  margin-top: var(--space-2xs);
+  font-weight: 600;
+  color: var(--color-accent-strong);
+}
+
+/* ---------- equipment ---------- */
+.kit + .kit {
+  margin-top: var(--space-lg);
+}
+.kit-squad {
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+.kit-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  column-gap: var(--gap-columns);
+  margin: 0;
+}
+.kit-row {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  padding-block: var(--space-xs);
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-sm);
+}
+.kit-row dt {
+  color: var(--color-muted);
+}
+.kit-row dd {
+  margin: 0;
+  font-weight: 600;
+}
+.kit-source {
+  display: inline-block;
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.kit-source:hover {
+  color: var(--color-ink);
+}
+.kit-source:active {
+  color: var(--color-ink-2);
+}
+#equipment {
+  margin-top: var(--space-md);
+}
+
+/* ---------- rosters ---------- */
+.roster-table td.is-out {
+  color: var(--color-error);
+  font-weight: 600;
+}
+.roster-table th:nth-child(2),
+.roster-table td:nth-child(2) {
+  width: 12%;
+}
+.roster-table th:nth-child(3),
+.roster-table td:nth-child(3) {
+  width: 28%;
+}
+.roster-table th:nth-child(4),
+.roster-table td:nth-child(4) {
+  width: 20%;
+}
+
+@media (max-width: 600px) {
+  .ledger-wrap {
+    padding-inline: var(--space-md);
+  }
+  .ledger {
+    grid-auto-flow: row;
+  }
+  .ledger-race + .ledger-race {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .kit-row {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+}

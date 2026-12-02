@@ -89,9 +89,14 @@
       <p class="search-label" id="searchKicker"></p>
       <p id="searchDescription"></p>
     </div>
-    <a class="search-link" href="riders.html">
-      <span id="searchLinkText"></span>
-    </a>
+    <div class="search-links">
+      <a class="search-link" href="riders.html">
+        <span id="searchLinkText"></span>
+      </a>
+      <a class="search-link" href="teams.html">
+        <span id="teamLinkText"></span>
+      </a>
+    </div>
    </div>
   </section>
 </main>
@@ -109,28 +114,31 @@ const LANG_KEY = 'tdf2026-lang';
 const STRINGS = {
   fi: {
     kicker: 'Valitse kilpailu',
-    searchKicker: 'Ajajahaku',
-    searchHeading: 'Etsi ajaja.',
-    searchDescription: 'Tutki ajajan kilpailuja ja etappisijoituksia yhdessä paikassa.',
+    searchKicker: 'Ajaja- ja joukkuehaku',
+    searchHeading: 'Etsi ajaja tai joukkue.',
+    searchDescription: 'Tutki ajajan etappisijoituksia tai joukkueen kilpailuja, kalustoa ja ajajia.',
     searchLink: 'Avaa ajajahaku',
+    teamLink: 'Avaa joukkuehaku',
     footer: 'Reitit, profiilit ja tulokset',
     upcoming: 'Reitti tulossa',
   },
   en: {
     kicker: 'Pick a Grand Tour',
-    searchKicker: 'Rider search',
-    searchHeading: 'Find a rider.',
-    searchDescription: 'Explore a rider’s races and stage placings in one place.',
+    searchKicker: 'Rider and team search',
+    searchHeading: 'Find a rider or a team.',
+    searchDescription: 'Explore a rider’s stage placings, or a team’s races, bikes and riders.',
     searchLink: 'Open rider search',
+    teamLink: 'Open team search',
     footer: 'Routes, profiles and results',
     upcoming: 'Route coming soon',
   },
   fr: {
     kicker: 'Choisissez une course',
-    searchKicker: 'Recherche de coureurs',
-    searchHeading: 'Trouvez un coureur.',
-    searchDescription: 'Explorez ses courses et ses classements d’étape au même endroit.',
-    searchLink: 'Ouvrir la recherche',
+    searchKicker: 'Recherche de coureurs et d’équipes',
+    searchHeading: 'Trouvez un coureur ou une équipe.',
+    searchDescription: 'Explorez les classements d’un coureur, ou les courses, vélos et coureurs d’une équipe.',
+    searchLink: 'Rechercher un coureur',
+    teamLink: 'Rechercher une équipe',
     footer: 'Parcours, profils et résultats',
     upcoming: 'Parcours à venir',
   },
@@ -243,6 +251,7 @@ function render(){
   document.getElementById('searchHeading').textContent = t('searchHeading');
   document.getElementById('searchDescription').textContent = t('searchDescription');
   document.getElementById('searchLinkText').textContent = t('searchLink');
+  document.getElementById('teamLinkText').textContent = t('teamLink');
   document.getElementById('footerNote').textContent = t('footer');
   document.querySelectorAll('#langSel .langbtn').forEach(b=>{
     const active = b.dataset.lang===lang;
