@@ -126,8 +126,9 @@ describe('search box', () => {
     const names = ['Aa Bo Ann', 'Ab Bo Ann', 'Ac Bo Ann', 'Ad Bo Ann', 'Ae Bo Ann', 'Bo Ann'];
     const data = { teams: names.map((name, i) => ({ name: `Team ${i}`, riders: [{ name }] })) };
     const page = openHtml(
-      `<script>window.fetch = async file => ({ ok: !file.includes('equipment'), json: async () => (${JSON.stringify(data)}) });</script>${BOX}<script>mountSearchBox(document.getElementById('box'), { lang: 'en' });</script>`,
+      `${BOX}<script>mountSearchBox(document.getElementById('box'), { lang: 'en' });</script>`,
       'index.html',
+      { missing: ['data/2026/team-equipment.json'], json: data },
     );
     const clicked: (string | null)[] = [];
     page.window.document.addEventListener(
