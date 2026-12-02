@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f3f2f2">
-<title>Giro d'Italia 2027 — etapit & reitti</title>
+<title>Giro d’Italia 2027: etapit & reitti</title>
 <meta name="description" content="Giro d'Italia 2027 (8.–30.5.2027) — kaikki 21 etappia, reitit ja havainnolliset korkeusprofiilit. Tulokset ilmestyvät kilpailun alettua. · All 21 stages, routes and illustrative profiles of the 2027 Giro d'Italia; results follow once the race starts.">
 <link rel="canonical" href="https://juusimaa.github.io/Tdf2026/2027/giro.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grand Tours 2027">
-<meta property="og:title" content="Giro d'Italia 2027 — stages & route">
+<meta property="og:title" content="Giro d’Italia 2027: stages & route">
 <meta property="og:description" content="All 21 stages, routes and illustrative profiles of the 2027 Giro d'Italia.">
 <meta property="og:url" content="https://juusimaa.github.io/Tdf2026/2027/giro.html">
 
@@ -35,9 +35,11 @@
 <style>
 
   /* ---------- results tab ---------- */
-  .sectionhead{padding:var(--space-4) clamp(20px,4vw,48px);border-bottom:2px solid var(--color-divider);font-family:var(--font-heading);font-weight:700;font-size:15px;letter-spacing:.1em;text-transform:uppercase;}
+  .sectionhead{padding:var(--space-4) clamp(20px,4vw,48px);border-bottom:2px solid var(--color-divider);font-family:var(--font-heading);font-weight:700;font-size:15px;}
   table.winners tr.pink td.winner{color:var(--color-accent-700);}
 </style>
+<!-- 2027 redesign layer (Hallmark), shared by the 2027 race pages. -->
+<link rel="stylesheet" href="./style/race-2027.css">
 </head>
 <body>
 <noscript>
@@ -54,7 +56,7 @@
 
 <header class="tdf-header">
   <div class="left">
-    <a class="backlink" id="backLink" href="../index.html">← <span id="backLinkText"></span></a>
+    <a class="backlink" id="backLink" href="../index.html"><span id="backLinkText"></span></a>
     <span class="wordmark">Giro d&rsquo;Italia 2027</span>
   </div>
   <div class="tdf-langs" id="langSel" role="group" aria-label="Kieli / Language">
@@ -64,14 +66,16 @@
   </div>
 </header>
 
+<div class="shell">
 <section class="tdf-hero">
-  <span class="eyebrow" id="eyebrow"></span>
-  <h1>Giro d&rsquo;Italia 2027</h1>
-  <div class="stripe"><span style="background:#008c45"></span><span style="background:#ffffff"></span><span style="background:#ce2b37"></span></div>
-  <p class="lede" id="subDesc"></p>
+  <div class="masthead">
+    <div class="stripe" aria-hidden="true"><span class="flag-it-green"></span><span class="flag-white"></span><span class="flag-it-red"></span></div>
+    <h1>Giro d&rsquo;Italia 2027</h1>
+    <p class="dateline" id="eyebrow"></p>
+    <p class="lede" id="subDesc"></p>
+  </div>
+  <div class="statrow" id="topstats"></div>
 </section>
-
-<div class="statrow" id="topstats"></div>
 
 <nav class="tabs" role="tablist" aria-label="Näkymät / Views">
   <button class="tabbtn active" data-view="stages" role="tab" id="tabStages"
@@ -105,6 +109,8 @@
   <div id="teamsGrid"></div>
 </section>
 
+</div>
+
 <footer class="tdf-footer">
   <span class="disclabel" id="disclaimerLabel"></span>
   <p class="discbody" id="disclaimerText"></p>
@@ -124,8 +130,8 @@ const LANG_KEY = 'tdf2026-lang';
 const STRINGS = {
   fi: {
     backToTours: 'Grand Tourit',
-    eyebrow: 'Reitti · 110. Giro d’Italia · 8.–30.5.2027',
-    subDesc: 'Giro starttaa Triestestä 8. toukokuuta 2027, ensimmäinen etappi ajetaan Triestessä ja toinen jatkaa Sloveniaan, Ljubljanasta Koperiin. Maali on Roomassa — 21 etappia. Tulokset ilmestyvät kilpailun alettua.',
+    eyebrow: '110. Giro d’Italian reitti, 8.–30.5.2027',
+    subDesc: 'Giro starttaa Triestestä 8. toukokuuta 2027, ensimmäinen etappi ajetaan Triestessä ja toinen jatkaa Sloveniaan, Ljubljanasta Koperiin. Maali on Roomassa, 21 etappia. Tulokset ilmestyvät kilpailun alettua.',
     statDistance: 'Kokonaismatka', statGain: 'Nousumetrit', statStages: 'Etapit', statRestDays: 'Lepopäivät', statSummits: 'Mäkimaalit',
     tabStages: 'Etapit & profiilit', tabResults: 'Sijoitukset', tabTeams: 'Joukkueet & ajajat',
     stageListHeader: '21 etappia',
@@ -183,8 +189,8 @@ const STRINGS = {
   },
   en: {
     backToTours: 'Grand Tours',
-    eyebrow: 'Route · 110th Giro d’Italia · 8–30 May 2027',
-    subDesc: 'The Giro starts in Trieste on 8 May 2027; stage 1 is run in Trieste and stage 2 crosses into Slovenia, from Ljubljana to Koper. The finish is in Rome — 21 stages. Results appear once the race starts.',
+    eyebrow: 'Route of the 110th Giro d’Italia, 8–30 May 2027',
+    subDesc: 'The Giro starts in Trieste on 8 May 2027; stage 1 is run in Trieste and stage 2 crosses into Slovenia, from Ljubljana to Koper. The finish is in Rome, 21 stages. Results appear once the race starts.',
     statDistance: 'Total distance', statGain: 'Elevation gain', statStages: 'Stages', statRestDays: 'Rest days', statSummits: 'Summit finishes',
     tabStages: 'Stages & profiles', tabResults: 'Rankings', tabTeams: 'Teams & riders',
     stageListHeader: '21 stages',
@@ -242,8 +248,8 @@ const STRINGS = {
   },
   fr: {
     backToTours: 'Grands Tours',
-    eyebrow: 'Parcours · 110e Giro d’Italia · 8–30 mai 2027',
-    subDesc: 'Le Giro part de Trieste le 8 mai 2027 ; la 1re étape se court à Trieste et la 2e passe en Slovénie, de Ljubljana à Koper. Arrivée à Rome — 21 étapes. Les classements apparaîtront dès le départ de la course.',
+    eyebrow: 'Parcours du 110e Giro d’Italia, 8–30 mai 2027',
+    subDesc: 'Le Giro part de Trieste le 8 mai 2027 ; la 1re étape se court à Trieste et la 2e passe en Slovénie, de Ljubljana à Koper. Arrivée à Rome, 21 étapes. Les classements apparaîtront dès le départ de la course.',
     statDistance: 'Distance totale', statGain: 'Dénivelé positif', statStages: 'Étapes', statRestDays: 'Jours de repos', statSummits: 'Arrivées au sommet',
     tabStages: 'Étapes et profils', tabResults: 'Classements', tabTeams: 'Équipes et coureurs',
     stageListHeader: '21 étapes',
@@ -527,7 +533,7 @@ function renderPanel(st){
   panel.innerHTML = `
     <div class="panelhead">
       <div>
-        <span class="kicker">${t('stagePrefix')} ${st.n} · ${fmtDate(st.date)}</span>
+        <span class="kicker"><span>${t('stagePrefix')} ${st.n}</span> <span>${fmtDate(st.date)}</span></span>
         <h2>${esc(st.start)} → ${esc(st.finish)}</h2>
       </div>
       <span class="typechip">${t('typeLabels')[st.type]}</span>

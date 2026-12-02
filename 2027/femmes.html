@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f3f2f2">
-<title>Tour de France Femmes 2027 — etapit & reitti</title>
+<title>Tour de France Femmes 2027: etapit & reitti</title>
 <meta name="description" content="Tour de France Femmes 2027 (30.7.–7.8.2027) — kaikki 9 etappia, reitit ja havainnolliset korkeusprofiilit. Kilpailu starttaa Leedsistä. Tulokset ilmestyvät kilpailun alettua. · All 9 stages, routes and illustrative profiles of the 2027 Tour de France Femmes; results follow once the race starts.">
 <link rel="canonical" href="https://juusimaa.github.io/Tdf2026/2027/femmes.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grand Tours 2027">
-<meta property="og:title" content="Tour de France Femmes 2027 — stages & route">
+<meta property="og:title" content="Tour de France Femmes 2027: stages & route">
 <meta property="og:description" content="All 9 stages, routes and illustrative profiles of the 2027 Tour de France Femmes.">
 <meta property="og:url" content="https://juusimaa.github.io/Tdf2026/2027/femmes.html">
 
@@ -35,9 +35,11 @@
 <style>
 
   /* ---------- results tab ---------- */
-  .sectionhead{padding:var(--space-4) clamp(20px,4vw,48px);border-bottom:2px solid var(--color-divider);font-family:var(--font-heading);font-weight:700;font-size:15px;letter-spacing:.1em;text-transform:uppercase;}
+  .sectionhead{padding:var(--space-4) clamp(20px,4vw,48px);border-bottom:2px solid var(--color-divider);font-family:var(--font-heading);font-weight:700;font-size:15px;}
   table.winners tr.pink td.winner{color:var(--color-accent-700);}
 </style>
+<!-- 2027 redesign layer (Hallmark), shared by the 2027 race pages. -->
+<link rel="stylesheet" href="./style/race-2027.css">
 </head>
 <body>
 <noscript>
@@ -54,7 +56,7 @@
 
 <header class="tdf-header">
   <div class="left">
-    <a class="backlink" id="backLink" href="../index.html">← <span id="backLinkText"></span></a>
+    <a class="backlink" id="backLink" href="../index.html"><span id="backLinkText"></span></a>
     <span class="wordmark">Tour de France Femmes 2027</span>
   </div>
   <div class="tdf-langs" id="langSel" role="group" aria-label="Kieli / Language">
@@ -64,14 +66,16 @@
   </div>
 </header>
 
+<div class="shell">
 <section class="tdf-hero">
-  <span class="eyebrow" id="eyebrow"></span>
-  <h1>Tour de France Femmes 2027</h1>
-  <div class="stripe"><span style="background:#0055a4"></span><span style="background:#ffffff"></span><span style="background:#ef4135"></span></div>
-  <p class="lede" id="subDesc"></p>
+  <div class="masthead">
+    <div class="stripe" aria-hidden="true"><span class="flag-blue"></span><span class="flag-white"></span><span class="flag-red"></span></div>
+    <h1>Tour de France Femmes 2027</h1>
+    <p class="dateline" id="eyebrow"></p>
+    <p class="lede" id="subDesc"></p>
+  </div>
+  <div class="statrow" id="topstats"></div>
 </section>
-
-<div class="statrow" id="topstats"></div>
 
 <nav class="tabs" role="tablist" aria-label="Näkymät / Views">
   <button class="tabbtn active" data-view="stages" role="tab" id="tabStages"
@@ -105,6 +109,8 @@
   <div id="teamsGrid"></div>
 </section>
 
+</div>
+
 <footer class="tdf-footer">
   <span class="disclabel" id="disclaimerLabel"></span>
   <p class="discbody" id="disclaimerText"></p>
@@ -124,7 +130,7 @@ const LANG_KEY = 'tdf2026-lang';
 const STRINGS = {
   fi: {
     backToTours: 'Grand Tourit',
-    eyebrow: 'Reitti · 6. Tour de France Femmes · 30.7.–7.8.2027',
+    eyebrow: '6. Tour de France Femmesin reitti, 30.7.–7.8.2027',
     subDesc: 'Tour de France Femmes starttaa Leedsistä Englannista perjantaina 30. heinäkuuta 2027. Yhdeksän päivän kisa ilman lepopäivää ajaa Lontoon joukkueaika-ajon kautta Ranskaan ja päättyy Puy de Dômen huipulle. Tulokset ilmestyvät kilpailun alettua.',
     statDistance: 'Kokonaismatka', statGain: 'Nousumetrit', statStages: 'Etapit', statRestDays: 'Lepopäivät', statSummits: 'Mäkimaalit',
     tabStages: 'Etapit & profiilit', tabResults: 'Sijoitukset', tabTeams: 'Joukkueet & ajajat',
@@ -182,7 +188,7 @@ const STRINGS = {
   },
   en: {
     backToTours: 'Grand Tours',
-    eyebrow: 'Route · 6th Tour de France Femmes · 30 Jul–7 Aug 2027',
+    eyebrow: 'Route of the 6th Tour de France Femmes, 30 Jul–7 Aug 2027',
     subDesc: 'The Tour de France Femmes starts in Leeds, England, on Friday 30 July 2027. Nine days without a rest day take the race through a London team time trial into France and up to the summit of the Puy de Dôme. Results appear once the race starts.',
     statDistance: 'Total distance', statGain: 'Elevation gain', statStages: 'Stages', statRestDays: 'Rest days', statSummits: 'Summit finishes',
     tabStages: 'Stages & profiles', tabResults: 'Rankings', tabTeams: 'Teams & riders',
@@ -240,7 +246,7 @@ const STRINGS = {
   },
   fr: {
     backToTours: 'Grands Tours',
-    eyebrow: 'Parcours · 6e Tour de France Femmes · 30 juil.–7 août 2027',
+    eyebrow: 'Parcours du 6e Tour de France Femmes, 30 juil.–7 août 2027',
     subDesc: 'Le Tour de France Femmes part de Leeds, en Angleterre, le vendredi 30 juillet 2027. Neuf jours sans jour de repos, avec un contre-la-montre par équipes à Londres, puis la France et une arrivée au sommet du Puy de Dôme. Les classements apparaîtront dès le départ de la course.',
     statDistance: 'Distance totale', statGain: 'Dénivelé positif', statStages: 'Étapes', statRestDays: 'Jours de repos', statSummits: 'Arrivées au sommet',
     tabStages: 'Étapes et profils', tabResults: 'Classements', tabTeams: 'Équipes et coureuses',
@@ -548,7 +554,7 @@ function renderPanel(st){
   panel.innerHTML = `
     <div class="panelhead">
       <div>
-        <span class="kicker">${t('stagePrefix')} ${st.n} · ${fmtDate(st.date)}</span>
+        <span class="kicker"><span>${t('stagePrefix')} ${st.n}</span> <span>${fmtDate(st.date)}</span></span>
         <h2>${esc(st.start)} → ${esc(st.finish)}</h2>
       </div>
       <span class="typechip">${t('typeLabels')[st.type]}</span>

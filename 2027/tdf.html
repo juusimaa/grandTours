@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f3f2f2">
-<title>Tour de France 2027 — reitit & profiilit</title>
+<title>Tour de France 2027: reitit & profiilit</title>
 <meta name="description" content="Tour de France 2027 -roadbook: kaikki 21 etappia Edinburghista Pariisiin, reitit, korkeusprofiilit ja nousut. 2.–25.7.2027. · Roadbook for the 2027 Tour de France: all 21 stages from Edinburgh to Paris.">
 <link rel="canonical" href="https://juusimaa.github.io/Tdf2026/2027/tdf.html">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tour de France 2027">
-<meta property="og:title" content="Tour de France 2027 — reitit & profiilit">
+<meta property="og:title" content="Tour de France 2027: reitit & profiilit">
 <meta property="og:description" content="Kaikki 21 etappia Edinburghista Pariisiin: reitit, korkeusprofiilit ja nousut. 2.–25.7.2027.">
 <meta property="og:url" content="https://juusimaa.github.io/Tdf2026/2027/tdf.html">
 <meta property="og:locale" content="fi_FI">
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:locale:alternate" content="fr_FR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Tour de France 2027 — reitit & profiilit">
+<meta name="twitter:title" content="Tour de France 2027: reitit & profiilit">
 <meta name="twitter:description" content="Kaikki 21 etappia Edinburghista Pariisiin: reitit, korkeusprofiilit ja nousut.">
 
 <!-- Favicon: on-theme emblem (gold elevation profile + red KOM dot). -->
@@ -39,6 +39,8 @@
 <!-- Modernist design tokens (shared with index.html — see design_handoff_tdf2026/). -->
 <link rel="stylesheet" href="../modernist.css">
 <link rel="stylesheet" href="../race-page.css">
+<!-- 2027 redesign layer (Hallmark), shared by the 2027 race pages. -->
+<link rel="stylesheet" href="./style/race-2027.css">
 </head>
 <body>
 <noscript>
@@ -55,7 +57,7 @@
 
 <header class="tdf-header">
   <div class="left">
-    <a class="backlink" id="backLink" href="../index.html">← <span id="backLinkText"></span></a>
+    <a class="backlink" id="backLink" href="../index.html"><span id="backLinkText"></span></a>
     <span class="wordmark">Tour de France 2027</span>
   </div>
   <div class="tdf-langs" id="langSel" role="group" aria-label="Kieli / Language">
@@ -65,14 +67,16 @@
   </div>
 </header>
 
+<div class="shell">
 <section class="tdf-hero">
-  <span class="eyebrow" id="eyebrow"></span>
-  <h1>Tour de France 2027</h1>
-  <div class="stripe"><span style="background:#0055a4"></span><span style="background:#ffffff"></span><span style="background:#ef4135"></span></div>
-  <p class="lede" id="subDesc"></p>
+  <div class="masthead">
+    <div class="stripe" aria-hidden="true"><span class="flag-blue"></span><span class="flag-white"></span><span class="flag-red"></span></div>
+    <h1>Tour de France 2027</h1>
+    <p class="dateline" id="eyebrow"></p>
+    <p class="lede" id="subDesc"></p>
+  </div>
+  <div class="statrow" id="topstats"></div>
 </section>
-
-<div class="statrow" id="topstats"></div>
 
 <nav class="tabs" role="tablist" aria-label="Näkymät / Views">
   <button class="tabbtn active" data-view="etapit" role="tab" id="tabStages"
@@ -106,6 +110,8 @@
   <div id="teamsGrid"></div>
 </section>
 
+</div>
+
 <footer class="tdf-footer">
   <span class="disclabel" id="disclaimerLabel"></span>
   <p class="discbody" id="disclaimerText"></p>
@@ -134,8 +140,8 @@ const LANG_KEY = 'tdf2026-lang';
 const STRINGS = {
   fi: {
     backToTours: 'Grand Tourit',
-    eyebrow: 'Roadbook · 114. Tour de France · 2.–25.7.2027',
-    subDesc: 'Grand Départ Isossa-Britanniassa: kolme avausetappia Skotlannissa, Englannissa ja Walesissa, sen jälkeen 18 etappia Ranskassa — reitit, korkeusprofiilit ja nousut. Koko reitti on julkaistu: etapit 4–21 Ranskassa Cherbourgista Pariisiin. Kilpailu alkaa Edinburghista pe 2.7. ja päättyy Pariisiin su 25.7.2027.',
+    eyebrow: '114. Tour de Francen roadbook, 2.–25.7.2027',
+    subDesc: 'Grand Départ Isossa-Britanniassa: kolme avausetappia Skotlannissa, Englannissa ja Walesissa, sen jälkeen 18 etappia Ranskassa: reitit, korkeusprofiilit ja nousut. Koko reitti on julkaistu: etapit 4–21 Ranskassa Cherbourgista Pariisiin. Kilpailu alkaa Edinburghista pe 2.7. ja päättyy Pariisiin su 25.7.2027.',
     tabStages: 'Etapit & profiilit',
     tabResults: 'Sijoitukset',
     tabTeams: 'Joukkueet & ajajat',
@@ -171,7 +177,7 @@ const STRINGS = {
     noSprintTT: 'Aika-ajoetapeilla ei ajeta kirisprinttiä.',
     noSprint: 'Kirisprintin sijaintia ei ole vielä julkaistu.',
     sprintChip: 'Kirisprintti', sprintPtsSuffix: 'pistettä',
-    restDayLabel: 'LEPOPÄIVÄ',
+    restDayLabel: 'lepopäivä',
     resultsEmpty: 'Kilpailua ei ole vielä ajettu — tulokset täyttyvät, kun avausetappi Edinburghista Carlisleen on ajettu pe 2.7.2027. Viralliset tulokset: letour.fr, procyclingstats.com.',
     resultsStatus: (updatedIso, after) => `<b>Tilanne:</b> ${fmtUpdated(updatedIso)} (etapin ${after}/21 jälkeen).`,
     classEmpty: 'Ei tuloksia vielä — täyttyy avausetapin jälkeen.',
@@ -225,8 +231,8 @@ const STRINGS = {
   },
   en: {
     backToTours: 'Grand Tours',
-    eyebrow: 'Roadbook · 114th Tour de France · 2–25 Jul 2027',
-    subDesc: 'Grand Départ in Great Britain: three opening stages through Scotland, England and Wales, followed by 18 stages in France — routes, elevation profiles and climbs. The full route is out: stages 4–21 run through France from Cherbourg to Paris. The race starts in Edinburgh on Fri 2 Jul and finishes in Paris on Sun 25 Jul 2027.',
+    eyebrow: 'Roadbook for the 114th Tour de France, 2–25 Jul 2027',
+    subDesc: 'Grand Départ in Great Britain: three opening stages through Scotland, England and Wales, followed by 18 stages in France: routes, elevation profiles and climbs. The full route is out: stages 4–21 run through France from Cherbourg to Paris. The race starts in Edinburgh on Fri 2 Jul and finishes in Paris on Sun 25 Jul 2027.',
     tabStages: 'Stages & profiles',
     tabResults: 'Rankings',
     tabTeams: 'Teams & riders',
@@ -262,7 +268,7 @@ const STRINGS = {
     noSprintTT: 'No intermediate sprints on time-trial stages.',
     noSprint: 'Intermediate sprint location not yet published.',
     sprintChip: 'Intermediate sprint', sprintPtsSuffix: 'points',
-    restDayLabel: 'REST DAY',
+    restDayLabel: 'rest day',
     resultsEmpty: 'The race has not started yet — results will fill in once the opening stage from Edinburgh to Carlisle has been raced on Fri 2 Jul 2027. Official results: letour.fr, procyclingstats.com.',
     resultsStatus: (updatedIso, after) => `<b>Status:</b> ${fmtUpdated(updatedIso)} (after stage ${after}/21).`,
     classEmpty: 'No results yet — will populate after the opening stage.',
@@ -316,8 +322,8 @@ const STRINGS = {
   },
   fr: {
     backToTours: 'Grands Tours',
-    eyebrow: 'Roadbook · 114e Tour de France · 2–25 juil. 2027',
-    subDesc: 'Grand Départ en Grande-Bretagne : trois premières étapes à travers l’Écosse, l’Angleterre et le pays de Galles, puis 18 étapes en France — parcours, profils et ascensions. Le parcours complet est dévoilé : les étapes 4 à 21 traversent la France de Cherbourg à Paris. La course part d’Édimbourg le vendredi 2 juillet et arrive à Paris le dimanche 25 juillet 2027.',
+    eyebrow: 'Roadbook du 114e Tour de France, 2–25 juil. 2027',
+    subDesc: 'Grand Départ en Grande-Bretagne : trois premières étapes à travers l’Écosse, l’Angleterre et le pays de Galles, puis 18 étapes en France : parcours, profils et ascensions. Le parcours complet est dévoilé : les étapes 4 à 21 traversent la France de Cherbourg à Paris. La course part d’Édimbourg le vendredi 2 juillet et arrive à Paris le dimanche 25 juillet 2027.',
     tabStages: 'Étapes et profils',
     tabResults: 'Classements',
     tabTeams: 'Équipes et coureurs',
@@ -353,7 +359,7 @@ const STRINGS = {
     noSprintTT: 'Pas de sprint intermédiaire sur les étapes contre-la-montre.',
     noSprint: 'Emplacement du sprint intermédiaire pas encore publié.',
     sprintChip: 'Sprint intermédiaire', sprintPtsSuffix: 'points',
-    restDayLabel: 'JOUR DE REPOS',
+    restDayLabel: 'jour de repos',
     resultsEmpty: 'La course n’a pas encore commencé — les résultats apparaîtront une fois l’étape d’ouverture Édimbourg–Carlisle courue, le vendredi 2 juillet 2027. Résultats officiels : letour.fr, procyclingstats.com.',
     resultsStatus: (updatedIso, after) => `<b>Situation :</b> ${fmtUpdated(updatedIso)} (après l’étape ${after}/21).`,
     classEmpty: 'Pas encore de résultats — se remplira après l’étape d’ouverture.',
@@ -772,7 +778,7 @@ function renderPanel(stage){
   panel.innerHTML = `
     <div class="panelhead">
       <div>
-        <span class="kicker">${t('stagePrefix')} ${stage.n} · ${fmtDate(stage.dateIso)}</span>
+        <span class="kicker"><span>${t('stagePrefix')} ${stage.n}</span> <span>${fmtDate(stage.dateIso)}</span></span>
         <h2>${stage.start} → ${stage.finish}</h2>
       </div>
       <span class="typechip">${t('typeLabels')[stage.type]}</span>
